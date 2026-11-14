@@ -9,6 +9,7 @@ return [
     'something_went_wrong' => 'Something went wrong. Please try again.',
     'try_again_later' => 'An error occurred. Please try again later.',
     'check_form_errors' => 'Please check the form and fix the errors.',
+    'brand_name' => 'Gymivida',
     'site_name' => 'Gymivida – Smart Gym Management System',
     'meta_title' => 'Gymivida – Smart Gym Management System for Gym Owners',
     'meta_description' => 'Gymivida helps gym owners simplify operations, manage trainers, track performance, and grow their business with an all-in-one fitness management platform.',

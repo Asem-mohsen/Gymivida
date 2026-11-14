@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', 'Service Details')
+@section('robots', 'noindex, nofollow')
 
 @section('body-class', 'service-details-page')
 

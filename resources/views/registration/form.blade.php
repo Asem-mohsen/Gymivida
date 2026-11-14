@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', __('registration.page_title') . ' — Gymivida')
+@section('meta_description', __('registration.meta_description'))
 
 @section('body-class', 'registration-page-body')
 
@@ -30,6 +31,7 @@
   <div class="title-wrapper">
     <h1>{{ __('registration.page_title') }}</h1>
     <p id="registration-subtitle">{{ __('registration.subtitle', ['days' => $trialDays > 0 ? $trialDays : 30]) }}</p>
+    <x-registration-video variant="button" />
   </div>
 </div>
 

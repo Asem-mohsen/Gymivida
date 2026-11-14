@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 // Redirect root to default locale
 Route::get('/', function () {
-    return redirect('/' . config('app.fallback_locale', 'en'));
+    return redirect('/' . config('app.fallback_locale', 'en'), 301);
 });
 
 // Locale switcher route

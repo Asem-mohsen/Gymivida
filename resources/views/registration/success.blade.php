@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', __('registration.success_title') . ' — Gymivida')
+@section('robots', 'noindex, follow')
 
 @section('body-class', 'registration-page-body')
 

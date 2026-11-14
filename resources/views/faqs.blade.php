@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', __('faq.title'))
+@section('meta_description', __('faq.meta_description'))
 
 @section('body-class', 'faqs-page')
 

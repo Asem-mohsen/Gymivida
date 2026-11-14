@@ -1,7 +1,5 @@
 @extends('layout.master')
 
-@section('title', 'Gymivida')
-
 @section('body-class', 'home-page')
 
 @section('content')
@@ -20,6 +18,7 @@
               </p>
               <div class="hero-cta" data-aos="fade-up" data-aos-delay="400">
                 <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}" class="btn-primary">{{ __('registration.nav_register') }}</a>
+                <x-registration-video />
                 @if($demoDocumentation && $demoDocumentation->file_path)
                   <a href="{{ $demoDocumentation->file_url }}" class="btn-secondary" download="{{ $demoDocumentation->file_name ?: basename($demoDocumentation->file_path) }}">
                     <i class="bi bi-download"></i>
@@ -27,7 +26,7 @@
                   </a>
                 @endif
               </div>
-              <div class="hero-stats" data-aos="fade-up" data-aos-delay="500">
+              <!-- <div class="hero-stats" data-aos="fade-up" data-aos-delay="500">
                 <div class="stat-item">
                   <div class="stat-number">100+</div>
                   <div class="stat-label">{{ __('hero.stats_gyms') }}</div>
@@ -40,7 +39,7 @@
                   <div class="stat-number">200+</div>
                   <div class="stat-label">{{ __('hero.stats_services') }}</div>
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
 
@@ -48,7 +47,7 @@
             <div class="hero-image" data-aos="fade-left" data-aos-delay="300">
               <picture>
                 <source srcset="{{ asset('assets/img/about/gymivida-about-2.webp') }}" type="image/webp">
-                <img src="{{ asset('assets/img/about/gymivida-about-2.png') }}" alt="Business Success" class="img-fluid" width="1024" height="1024" fetchpriority="high" decoding="async">
+                <img src="{{ asset('assets/img/about/gymivida-about-2.png') }}" alt="{{ __('common.brand_name') }} – {{ __('hero.title') }}" class="img-fluid" width="1024" height="1024" fetchpriority="high" decoding="async">
               </picture>
               <div class="floating-card" data-aos="zoom-in" data-aos-delay="600">
                 <div class="card-icon">

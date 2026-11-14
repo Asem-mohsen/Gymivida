@@ -2,6 +2,12 @@
 
 return [
     'page_title' => 'Register Your Gym',
+    'meta_description' => 'Register your gym on Gymivida in five simple steps and start your free trial. No payment required to get started.',
+    'watch_video' => 'Watch how to register',
+    'watch_video_short' => 'Watch video',
+    'video_title' => 'How to register your gym on Gymivida',
+    'video_unsupported' => 'Your browser does not support video playback.',
+    'close' => 'Close',
     'subtitle' => 'Complete your application in five steps. Enjoy :days days free trial without any payment required.',
     'progress' => 'Step :current of :total',
     'save_draft' => 'Save draft',
@@ -22,7 +28,7 @@ return [
     'show_password' => 'Show password',
     'hide_password' => 'Hide password',
     'success_title' => 'Application received',
-    'success_body' => 'Thank you. Your gym registration has been submitted for review. We typically respond within 24–48 hours. If approved, you will receive a payment link by email.',
+    'success_body' => 'Thank you. Your gym registration has been submitted for review. We typically respond within 24–48 hours. Once approved, your plan’s free trial starts with no payment required. You’ll only be asked to pay if your selected plan has no free trial.',
     'success_cta' => 'Back to home',
     'no_active_draft' => 'No active registration draft found.',
     'enterprise_contact' => 'Enterprise plans require a sales consultation. Please contact us.',

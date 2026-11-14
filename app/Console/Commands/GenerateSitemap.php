@@ -33,10 +33,18 @@ class GenerateSitemap extends Command
             foreach ($routes as $routeName => $config) {
                 try {
                     $url = route($routeName, ['locale' => $locale]);
-                    $sitemap->add(Url::create($url)
+                    $tag = Url::create($url)
                         ->setPriority($config['priority'])
                         ->setChangeFrequency($config['changeFrequency'])
-                        ->setLastModificationDate(now()));
+                        ->setLastModificationDate(now());
+
+                    // hreflang alternates so search engines pair the en/ar versions
+                    foreach ($supportedLocales as $alternateLocale) {
+                        $tag->addAlternate(route($routeName, ['locale' => $alternateLocale]), $alternateLocale);
+                    }
+                    $tag->addAlternate(route($routeName, ['locale' => 'en']), 'x-default');
+
+                    $sitemap->add($tag);
                 } catch (\Exception $e) {
                     // Route might not exist, skip it
                     continue;

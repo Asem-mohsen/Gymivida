@@ -15,17 +15,30 @@
     $pageTitle = __('common.site_name', [], $currentLocale) ?? 'Gymivida';
     $metaTitle = __('common.meta_title', [], $currentLocale) ?? 'Gymivida – Smart Gym Management System';
     $metaDescription = __('common.meta_description', [], $currentLocale) ?? 'Gymivida helps gym owners simplify operations, manage trainers, track performance, and grow their business with an all-in-one fitness management platform.';
+
+    // Per-page overrides: pages set @section('title'), @section('meta_description') and @section('robots')
+    $sectionTitle = trim($__env->yieldContent('title'));
+    $fullTitle = $sectionTitle === ''
+        ? $metaTitle
+        : (str_contains($sectionTitle, 'Gymivida') || str_contains($sectionTitle, 'جيميفيدا') ? $sectionTitle : $sectionTitle . ' | ' . __('common.brand_name', [], $currentLocale));
+    $sectionDescription = trim($__env->yieldContent('meta_description'));
+    if ($sectionDescription !== '') {
+        $metaDescription = $sectionDescription;
+    }
+    $robots = trim($__env->yieldContent('robots')) ?: 'index, follow, max-image-preview:large';
+    $ogImage = asset('assets/img/about/gymivida-about.png');
 @endphp
 
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <title>@yield('title', $pageTitle)</title>
+    <title>{{ $fullTitle }}</title>
 
     <!-- Primary Meta Tags -->
-    <meta name="title" content="{{ $metaTitle }}">
     <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="{{ $robots }}">
+    <meta name="theme-color" content="#313131">
     <meta name="keywords" content="{{ __('common.meta_keywords', [], $currentLocale) ?? 'gym management system, fitness software, gym software' }}">
     <meta name="author" content="Gymivida Team">
 
@@ -45,9 +58,12 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ $currentUrl }}">
-    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:title" content="{{ $fullTitle }}">
     <meta property="og:description" content="{{ $metaDescription }}">
-    <meta property="og:image" content="{{ asset('assets/img/logo/og-image.jpg') }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:width" content="1536">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="{{ $metaTitle }}">
     <meta property="og:site_name" content="{{ $pageTitle }}">
     <meta property="og:locale" content="{{ $currentLocale === 'ar' ? 'ar_EG' : 'en_US' }}">
     @foreach($alternateUrls as $locale => $url)
@@ -59,9 +75,9 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ $currentUrl }}">
-    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:title" content="{{ $fullTitle }}">
     <meta name="twitter:description" content="{{ $metaDescription }}">
-    <meta name="twitter:image" content="{{ asset('assets/img/logo/og-image.jpg') }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
     <meta name="twitter:creator" content="@Gymividagym">
 
     <!-- Favicons generated from Geometric_G_App_Icon.png -->
@@ -97,6 +113,42 @@
         <link href="{{ asset('assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
         <link href="{{ asset('assets/css/toastr.min.css') }}" rel="stylesheet">
     </noscript>
+
+    @if($routeName === 'home')
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => url('/') . '#organization',
+                'name' => 'Gymivida',
+                'url' => url('/'),
+                'logo' => asset('assets/img/logo/favicon/gymivida_logo.png'),
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => url('/') . '#website',
+                'name' => 'Gymivida',
+                'url' => url('/'),
+                'inLanguage' => $currentLocale,
+                'publisher' => ['@id' => url('/') . '#organization'],
+            ],
+            [
+                '@type' => 'SoftwareApplication',
+                'name' => 'Gymivida',
+                'applicationCategory' => 'BusinessApplication',
+                'operatingSystem' => 'Web',
+                'description' => $metaDescription,
+                'url' => $currentUrl,
+                'image' => $ogImage,
+                'publisher' => ['@id' => url('/') . '#organization'],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+    @endif
 
     <!-- Main CSS File -->
     <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">

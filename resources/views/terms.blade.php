@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', __('terms.title'))
+@section('meta_description', __('terms.intro'))
 
 @section('body-class', 'terms-page')
 

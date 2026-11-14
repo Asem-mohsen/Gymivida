@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', 'Portfolio Details')
+@section('robots', 'noindex, nofollow')
 
 @section('body-class', 'portfolio-details-page')
 

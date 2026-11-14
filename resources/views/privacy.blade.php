@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('title', __('privacy.title'))
+@section('meta_description', __('privacy.intro'))
 
 @section('body-class', 'privacy-page')
 
