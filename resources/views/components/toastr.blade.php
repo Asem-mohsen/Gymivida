@@ -1,4 +1,7 @@
 <script>
+// toastr.js is deferred (footer), so configure it once the DOM is ready
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof toastr === 'undefined') return;
     toastr.options.escapeHtml = true;
     toastr.options = {
         "closeButton": false,
@@ -39,5 +42,5 @@
             toastr.error("{{$error}}")
         @endforeach
     @endif
-
+});
 </script>

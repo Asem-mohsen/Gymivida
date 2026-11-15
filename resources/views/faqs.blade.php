@@ -1,7 +1,6 @@
 @extends('layout.master')
 
-@section('title', __('faq.title'))
-@section('meta_description', __('faq.meta_description'))
+@section('seo_page', 'faq')
 
 @section('body-class', 'faqs-page')
 
@@ -23,7 +22,7 @@
     </div>
 
     <section id="faqs" class="faq section faq-page-section">
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
+      <div class="container">
         <div class="row justify-content-center">
           <div class="col-lg-9 col-xl-8">
             @if($faqs->isEmpty())

@@ -1,7 +1,6 @@
 @extends('layout.master')
 
-@section('title', __('privacy.title'))
-@section('meta_description', __('privacy.intro'))
+@section('seo_page', 'privacy')
 
 @section('body-class', 'privacy-page')
 
@@ -26,17 +25,17 @@
     <!-- Privacy Section -->
     <section id="privacy" class="privacy section">
 
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
+      <div class="container">
 
         <div class="row">
           <div class="col-lg-10 mx-auto">
 
             <div class="privacy-content">
-              <div class="last-updated" data-aos="fade-up" data-aos-delay="200">
+              <div class="last-updated">
                 <p><strong>{{ __('privacy.last_updated') }}</strong> {{ __('privacy.last_updated_date') }}</p>
               </div>
 
-              <div class="privacy-section" data-aos="fade-up" data-aos-delay="300">
+              <div class="privacy-section">
                 <h3>{{ __('privacy.info_we_collect') }}</h3>
                 <p>{{ __('privacy.info_we_collect_intro') }}</p>
 
@@ -87,14 +86,14 @@
                     <div class="col-md-6" data-aos="fade-right" data-aos-delay="800">
                       <div class="measure-item">
                         <i class="bi bi-lock-fill"></i>
-                        <h5>{{ __('privacy.encryption_title') }}</h5>
+                        <h4>{{ __('privacy.encryption_title') }}</h4>
                         <p>{{ __('privacy.encryption_p') }}</p>
                       </div>
                     </div>
                     <div class="col-md-6" data-aos="fade-left" data-aos-delay="900">
                       <div class="measure-item">
                         <i class="bi bi-server"></i>
-                        <h5>{{ __('privacy.secure_storage_title') }}</h5>
+                        <h4>{{ __('privacy.secure_storage_title') }}</h4>
                         <p>{{ __('privacy.secure_storage_p') }}</p>
                       </div>
                     </div>
@@ -110,21 +109,21 @@
                   <div class="right-item">
                     <i class="bi bi-eye"></i>
                     <div>
-                      <h5>{{ __('privacy.right_access_title') }}</h5>
+                      <h4>{{ __('privacy.right_access_title') }}</h4>
                       <p>{{ __('privacy.right_access_p') }}</p>
                     </div>
                   </div>
                   <div class="right-item">
                     <i class="bi bi-pencil"></i>
                     <div>
-                      <h5>{{ __('privacy.right_rectification_title') }}</h5>
+                      <h4>{{ __('privacy.right_rectification_title') }}</h4>
                       <p>{{ __('privacy.right_rectification_p') }}</p>
                     </div>
                   </div>
                   <div class="right-item">
                     <i class="bi bi-trash"></i>
                     <div>
-                      <h5>{{ __('privacy.right_erasure_title') }}</h5>
+                      <h4>{{ __('privacy.right_erasure_title') }}</h4>
                       <p>{{ __('privacy.right_erasure_p') }}</p>
                     </div>
                   </div>

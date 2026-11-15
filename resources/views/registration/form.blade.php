@@ -1,12 +1,11 @@
 @extends('layout.master')
 
-@section('title', __('registration.page_title') . ' — Gymivida')
-@section('meta_description', __('registration.meta_description'))
+@section('seo_page', 'register')
 
 @section('body-class', 'registration-page-body')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/registration.css') }}?v={{ filemtime(public_path('assets/css/registration.css')) }}">
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/registration.css') }}">
 @endpush
 
 @section('content')
@@ -376,5 +375,5 @@ window.GymRegistration = {
   }
 };
 </script>
-<script src="{{ asset('assets/js/registration.js') }}?v={{ filemtime(public_path('assets/js/registration.js')) }}" defer></script>
+<script src="{{ \App\Support\Asset::url('assets/js/registration.js') }}" defer></script>
 @endpush

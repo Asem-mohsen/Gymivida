@@ -7,22 +7,21 @@
 
 <div class="lang-switcher-dropdown">
     <button type="button" class="lang-switcher-trigger" aria-expanded="false" aria-haspopup="true" aria-label="{{ __('common.select_language') }}">
-        <img src="{{ asset('assets/img/flags/' . ($currentLocale === 'en' ? 'united-kingdom' : 'egypt') . '.png') }}" alt="" class="lang-flag" width="24" height="18">
+        <img src="{{ asset('assets/img/flags/' . ($currentLocale === 'en' ? 'united-kingdom' : 'egypt') . '-48.png') }}" alt="" class="lang-flag" width="24" height="18">
         <span class="lang-code">{{ strtoupper($currentLocale) }}</span>
         <i class="bi bi-chevron-down lang-chevron" aria-hidden="true"></i>
     </button>
     <div class="lang-switcher-menu" role="menu" aria-hidden="true">
         @foreach($supportedLocales as $locale)
             @if($locale !== $currentLocale)
-                <form method="POST" action="{{ route('locale.switch') }}" role="none" class="lang-switcher-form">
-                    @csrf
-                    <input type="hidden" name="locale" value="{{ $locale }}">
-                    <input type="hidden" name="current_path" value="{{ $currentPath }}">
-                    <button type="submit" class="lang-switcher-option" role="menuitem">
-                        <img src="{{ asset('assets/img/flags/' . ($locale === 'en' ? 'united-kingdom' : 'egypt') . '.png') }}" alt="" class="lang-flag" width="24" height="18">
-                        <span>{{ $localization->getLocaleName($locale) }}</span>
-                    </button>
-                </form>
+                {{-- Plain link (crawlable, keeps query string); LocaleMiddleware stores the locale from the URL --}}
+                @php
+                    $switchUrl = $localization->getCurrentUrlWithLocale($locale) . (request()->getQueryString() ? '?' . request()->getQueryString() : '');
+                @endphp
+                <a href="{{ $switchUrl }}" hreflang="{{ $locale }}" lang="{{ $locale }}" class="lang-switcher-option" role="menuitem">
+                    <img src="{{ asset('assets/img/flags/' . ($locale === 'en' ? 'united-kingdom' : 'egypt') . '-48.png') }}" alt="" class="lang-flag" width="24" height="18">
+                    <span>{{ $localization->getLocaleName($locale) }}</span>
+                </a>
             @endif
         @endforeach
     </div>
@@ -109,7 +108,8 @@
     cursor: pointer;
     font-size: 0.9rem;
     color: var(--nav-dropdown-color, #666);
-    text-align: left;
+    text-align: start;
+    text-decoration: none;
     transition: background .15s, color .15s;
 }
 .lang-switcher-option:hover {

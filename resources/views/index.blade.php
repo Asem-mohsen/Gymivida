@@ -7,16 +7,18 @@
     <!-- Hero Section -->
     <section id="hero" class="hero section light-background">
 
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
+      {{-- No AOS on the hero: AOS keeps elements at opacity 0 until its JS runs, which delayed LCP --}}
+      <div class="container">
 
         <div class="row align-items-center">
           <div class="col-lg-6">
             <div class="hero-content">
-              <h1 data-aos="fade-up" data-aos-delay="200">{{ __('hero.title') }}</h1>
-              <p data-aos="fade-up" data-aos-delay="300">
+              <span class="hero-eyebrow">{{ __('hero.eyebrow') }}</span>
+              <h1>{{ __('hero.title') }}</h1>
+              <p>
                 {{ __('hero.subtitle') }}
               </p>
-              <div class="hero-cta" data-aos="fade-up" data-aos-delay="400">
+              <div class="hero-cta">
                 <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}" class="btn-primary">{{ __('registration.nav_register') }}</a>
                 <x-registration-video />
                 @if($demoDocumentation && $demoDocumentation->file_path)
@@ -44,10 +46,10 @@
           </div>
 
           <div class="col-lg-6">
-            <div class="hero-image" data-aos="fade-left" data-aos-delay="300">
+            <div class="hero-image">
               <picture>
-                <source srcset="{{ asset('assets/img/about/gymivida-about-2.webp') }}" type="image/webp">
-                <img src="{{ asset('assets/img/about/gymivida-about-2.png') }}" alt="{{ __('common.brand_name') }} – {{ __('hero.title') }}" class="img-fluid" width="1024" height="1024" fetchpriority="high" decoding="async">
+                <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-2-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-2-800.webp') }} 800w, {{ asset('assets/img/about/gymivida-about-2.webp') }} 1024w" sizes="(min-width: 992px) 50vw, 100vw">
+                <img src="{{ asset('assets/img/about/gymivida-about-2.png') }}" alt="{{ __('common.brand_name') }} – {{ __('hero.title') }}" class="img-fluid" width="1024" height="1024" fetchpriority="high" loading="eager">
               </picture>
               <div class="floating-card" data-aos="zoom-in" data-aos-delay="600">
                 <div class="card-icon">
@@ -120,8 +122,8 @@
           <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
             <div class="image-wrapper">
               <picture>
-                <source srcset="{{ asset('assets/img/about/gymivida-about-women.webp') }}" type="image/webp">
-                <img src="{{ asset('assets/img/about/gymivida-about-women.png') }}" alt="About Gymivida" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
+                <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-women-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-women.webp') }} 1024w" sizes="(min-width: 992px) 50vw, 100vw">
+                <img src="{{ asset('assets/img/about/gymivida-about-women.png') }}" alt="{{ __('about.heading') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
               </picture>
               <div class="floating-card" data-aos="zoom-in" data-aos-delay="500">
                 <div class="card-content">
@@ -229,8 +231,8 @@
           <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
             <div class="image-wrapper">
               <picture>
-                <source srcset="{{ asset('assets/img/about/gymivida-about.webp') }}" type="image/webp">
-                <img src="{{ asset('assets/img/about/gymivida-about.png') }}" alt="Gymivida platform dashboard" class="img-fluid" width="1536" height="1024" loading="lazy" decoding="async">
+                <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-800.webp') }} 800w, {{ asset('assets/img/about/gymivida-about.webp') }} 1536w" sizes="(min-width: 992px) 50vw, 100vw">
+                <img src="{{ asset('assets/img/about/gymivida-about.png') }}" alt="{{ __('why_us.heading') }}" class="img-fluid" width="1536" height="1024" loading="lazy" decoding="async">
               </picture>
             </div>
           </div>
@@ -576,10 +578,10 @@
                 <div class="row g-4">
                   <div class="col-md-6">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.png') }}" alt="Gymivida Dashboard" class="img-fluid" loading="lazy">
+                      <img src="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }}" srcset="{{ asset('assets/img/portfolio/dashboard/dashboard-stat-600.webp') }} 600w, {{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.dashboard_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
                       <div class="project-overlay">
                         <div class="overlay-content">
-                          <a href="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.png') }}" class="view-project glightbox" aria-label="View project image">
+                          <a href="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }}" class="view-project glightbox" aria-label="View project image">
                             <i class="bi bi-eye"></i>
                           </a>
                         </div>
@@ -613,7 +615,7 @@
                 <div class="row g-4">
                   <div class="col-md-6 order-md-2">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/memberships/membership-stats.png') }}" alt="Membership Management" class="img-fluid" loading="lazy">
+                      <img src="{{ asset('assets/img/portfolio/memberships/membership-stats.webp') }}" srcset="{{ asset('assets/img/portfolio/memberships/membership-stats-600.webp') }} 600w, {{ asset('assets/img/portfolio/memberships/membership-stats.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.membership_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
                     </div>
                   </div>
                   <div class="col-md-6 order-md-1">
@@ -643,7 +645,7 @@
                 <div class="row g-4">
                   <div class="col-md-6">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/staff/staff-stats.png') }}" alt="Trainer Scheduling" class="img-fluid" loading="lazy">
+                      <img src="{{ asset('assets/img/portfolio/staff/staff-stats.webp') }}" srcset="{{ asset('assets/img/portfolio/staff/staff-stats-600.webp') }} 600w, {{ asset('assets/img/portfolio/staff/staff-stats.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.trainers_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -673,7 +675,7 @@
                 <div class="row g-4">
                   <div class="col-md-6 order-md-2">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.png') }}" alt="Analytics Reports" class="img-fluid" loading="lazy">
+                      <img src="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }}" srcset="{{ asset('assets/img/portfolio/dashboard/dashboard-stat-600.webp') }} 600w, {{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.reports_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
                     </div>
                   </div>
                   <div class="col-md-6 order-md-1">
@@ -703,7 +705,7 @@
                 <div class="row g-4">
                   <div class="col-md-6">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/branches/multi-branch.png') }}" alt="Branch Management" class="img-fluid" loading="lazy">
+                      <img src="{{ asset('assets/img/portfolio/branches/multi-branch.webp') }}" srcset="{{ asset('assets/img/portfolio/branches/multi-branch-600.webp') }} 600w, {{ asset('assets/img/portfolio/branches/multi-branch.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.branches_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -1149,7 +1151,34 @@
 
 @section('scripts')
 @if(filled(config('app.calendly_url')))
-<script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+<script>
+  // Calendly's inline widget pulls ~3 MB of JS/CSS (plus Stripe) and seconds of main-thread work.
+  // Load it only when the demo section gets close to the viewport (or is linked via #book-demo).
+  (function () {
+    var target = document.getElementById('book-demo');
+    if (!target) return;
+    var loaded = false;
+    function loadCalendly() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://assets.calendly.com/assets/external/widget.js';
+      s.async = true;
+      document.body.appendChild(s);
+    }
+    if (location.hash === '#book-demo' || !('IntersectionObserver' in window)) {
+      loadCalendly();
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        io.disconnect();
+        loadCalendly();
+      }
+    }, { rootMargin: '800px 0px' });
+    io.observe(target);
+  })();
+</script>
 @endif
 <script>
 
@@ -1262,7 +1291,8 @@
                 .then(data => {
                     if (data.success) {
                         // Show success toastr
-                        toastr.success(data.message, 'Success!');
+                        toastr.success(data.message, @json(__('common.success')));
+                        if (window.gvTrack) window.gvTrack('contact_form_submit', { form: 'contact' });
                         
                         // Reset form
                         contactForm.reset();

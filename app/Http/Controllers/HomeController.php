@@ -113,16 +113,6 @@ class HomeController extends Controller
         return view('faqs', $data);
     }
 
-    public function serviceDetails()
-    {
-        return view('service-details');
-    }
-
-    public function portfolioDetails()
-    {
-        return view('portfolio-details');
-    }
-
     public function downloadDocumentation(Request $request, string $type): BinaryFileResponse|Response
     {
         // Prefer explicit ?locale= from localized page links; missing/invalid → English

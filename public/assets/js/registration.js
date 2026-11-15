@@ -366,6 +366,10 @@
           submitting = false;
           return;
         }
+        // GA4 conversion (gtag sends with keepalive/beacon, so it survives the redirect)
+        if (typeof window.gvTrack === 'function') {
+          window.gvTrack('registration_submit', { plan: (document.getElementById('plan_name') || {}).value || undefined });
+        }
         window.location.href = json.redirect || ('/' + cfg.locale + '/register/success');
         return;
       }

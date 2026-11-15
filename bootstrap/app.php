@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Runs before routing: one canonical URL per page (no trailing slash)
+        $middleware->prepend(\App\Http\Middleware\RemoveTrailingSlash::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\LocaleMiddleware::class,
         ]);

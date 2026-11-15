@@ -6,7 +6,7 @@
 @section('body-class', 'registration-page-body')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/registration.css') }}">
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/registration.css') }}">
 @endpush
 
 @section('content')

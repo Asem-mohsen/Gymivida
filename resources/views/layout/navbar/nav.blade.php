@@ -1,8 +1,8 @@
 <header id="header" class="header d-flex align-items-center sticky-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
-      <a href="{{ route('home', ['locale' => $currentLocale]) }}" class="logo d-flex align-items-center">
-        <h1 class="sitename">Gymivida</h1>
+      <a href="{{ route('home', ['locale' => $currentLocale]) }}" class="logo d-flex align-items-center" aria-label="Gymivida – {{ __('nav.home') }}">
+        <span class="sitename">Gymivida</span>
       </a>
 
       <nav id="navmenu" class="navmenu">

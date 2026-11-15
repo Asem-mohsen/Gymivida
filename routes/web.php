@@ -37,8 +37,6 @@ Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
     Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
     Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
     Route::get('/faq', [HomeController::class, 'faqs'])->name('faqs');
-    Route::get('/service-details', [HomeController::class, 'serviceDetails'])->name('serviceDetails');
-    Route::get('/portfolio-details', [HomeController::class, 'portfolioDetails'])->name('portfolioDetails');
 
     Route::get('/register', [RegistrationController::class, 'show'])->name('registration.show');
     Route::get('/register/success', [RegistrationController::class, 'success'])->name('registration.success');

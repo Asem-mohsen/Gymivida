@@ -1,7 +1,6 @@
 @extends('layout.master')
 
-@section('title', __('terms.title'))
-@section('meta_description', __('terms.intro'))
+@section('seo_page', 'terms')
 
 @section('body-class', 'terms-page')
 
@@ -27,14 +26,14 @@
     <!-- Terms Of Service Section -->
     <section id="terms-of-service" class="terms-of-service section">
 
-      <div class="container" data-aos="fade-up">
+      <div class="container">
         <!-- Page Header -->
-        <div class="tos-header text-center" data-aos="fade-up">
+        <div class="tos-header text-center">
           <span class="last-updated">{{ __('terms.last_updated') }}</span>
         </div>
 
         <!-- Content -->
-        <div class="tos-content" data-aos="fade-up" data-aos-delay="200">
+        <div class="tos-content">
           <!-- Agreement Section -->
           <div id="agreement" class="content-section">
             <h3>{{ __('terms.agreement_title') }}</h3>
@@ -64,7 +63,7 @@
             <div class="alert-box">
               <i class="bi bi-exclamation-triangle"></i>
               <div class="alert-content">
-                <h5>{{ __('terms.accounts_notice_title') }}</h5>
+                <h4>{{ __('terms.accounts_notice_title') }}</h4>
                 <p>{{ __('terms.accounts_notice_p') }}</p>
               </div>
             </div>

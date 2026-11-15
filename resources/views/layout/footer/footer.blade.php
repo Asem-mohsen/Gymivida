@@ -17,7 +17,7 @@
       </div>
 
       <div class="col-lg-2 col-6 footer-links">
-        <h4>{{ __('common.footer_quick_links') }}</h4>
+        <h2 class="footer-heading">{{ __('common.footer_quick_links') }}</h2>
         <ul>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}">{{ __('nav.home') }}</a></li>
           <li><a href="{{ route('registration.show', ['locale' => $currentLocale]) }}">{{ __('registration.page_title') }}</a></li>
@@ -31,7 +31,7 @@
       </div>
 
       <div class="col-lg-2 col-6 footer-links">
-        <h4>{{ __('common.footer_services') }}</h4>
+        <h2 class="footer-heading">{{ __('common.footer_services') }}</h2>
         <ul>
           @foreach(($footerServices ?? collect())->take(7) as $service)
             <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#services">{{ $service->getTranslation('title', app()->getLocale()) }}</a></li>
@@ -40,7 +40,7 @@
       </div>
 
       <div class="col-lg-3 col-md-12 footer-contact text-center text-md-start">
-        <h4>{{ __('common.footer_contact_us') }}</h4>
+        <h2 class="footer-heading">{{ __('common.footer_contact_us') }}</h2>
         <p>{{ __('common.footer_address_line1') }}</p>
         <p>{{ __('common.footer_address_line2') }}</p>
         <p class="mt-4"><strong>{{ __('common.footer_phone') }}:</strong> <span>{{ config('app.gymivida_phone') }}</span></p>
@@ -59,32 +59,22 @@
 <!-- Scroll Top -->
 <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
-<!-- Preloader (dir="ltr" keeps brand name order in RTL) -->
-<div id="preloader" aria-label="Loading Gymivida" dir="ltr">
-  <div class="preloader-logo">
-    <span>G</span>
-    <span>Y</span>
-    <span>M</span>
-    <span>I</span>
-    <span>V</span>
-    <span>I</span>
-    <span>D</span>
-    <span>A</span>
-  </div>
-</div>
-
-<!-- Vendor JS Files -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-<script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('assets/vendor/php-email-form/validate.js') }}"></script>
-<script src="{{ asset('assets/vendor/aos/aos.js') }}"></script>
-<script src="{{ asset('assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
-<script src="{{ asset('assets/vendor/purecounter/purecounter_vanilla.js') }}"></script>
-<script src="{{ asset('assets/vendor/imagesloaded/imagesloaded.pkgd.min.js') }}"></script>
-<script src="{{ asset('assets/vendor/isotope-layout/isotope.pkgd.min.js') }}"></script>
-<script src="{{ asset('assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
-<script src="{{ asset('assets/js/toastr.min.js') }}"></script>
+<!-- Vendor JS Files: all deferred (execute in order after parsing, before DOMContentLoaded) -->
+{{-- Self-hosted (same file as code.jquery.com 3.7.1, SRI-verified): avoids an extra third-party connection --}}
+<script src="{{ asset('assets/vendor/jquery/jquery-3.7.1.min.js') }}" defer></script>
+<script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
+<script src="{{ asset('assets/vendor/aos/aos.js') }}" defer></script>
+@if(request()->routeIs('home'))
+{{-- Only the home page uses the lightbox, counters, isotope grid and sliders --}}
+<script src="{{ asset('assets/vendor/glightbox/js/glightbox.min.js') }}" defer></script>
+<script src="{{ asset('assets/vendor/purecounter/purecounter_vanilla.js') }}" defer></script>
+<script src="{{ asset('assets/vendor/imagesloaded/imagesloaded.pkgd.min.js') }}" defer></script>
+<script src="{{ asset('assets/vendor/isotope-layout/isotope.pkgd.min.js') }}" defer></script>
+<script src="{{ asset('assets/vendor/swiper/swiper-bundle.min.js') }}" defer></script>
+@endif
+<script src="{{ asset('assets/js/toastr.min.js') }}" defer></script>
 <!-- Main JS File -->
-<script src="{{ asset('assets/js/main.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('assets/js/main.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('assets/js/analytics-events.js') }}" defer></script>
 
 @include('components.toastr')

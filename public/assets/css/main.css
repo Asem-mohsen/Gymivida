@@ -163,8 +163,11 @@ h6 {
   margin-right: 8px;
 }
 
-.header .logo h1 {
+.header .logo h1,
+.header .logo .sitename {
   font-size: 30px;
+  line-height: 1.2;
+  font-family: var(--heading-font);
   margin: 0;
   font-weight: 400;
   color: var(--heading-color);
@@ -540,7 +543,8 @@ h6 {
   border-color: var(--accent-color);
 }
 
-.footer h4 {
+.footer h4,
+.footer .footer-heading {
   font-size: 18px;
   font-weight: 400;
   position: relative;
@@ -3695,6 +3699,7 @@ section,
   flex-shrink: 0;
 }
 
+.terms-of-service .tos-content .content-section .alert-box .alert-content h4,
 .terms-of-service .tos-content .content-section .alert-box .alert-content h5 {
   font-size: 1.1rem;
   margin-bottom: 8px;
@@ -3923,6 +3928,7 @@ section,
   margin: 30px 0 15px 0;
 }
 
+.privacy .privacy-content .privacy-section h4,
 .privacy .privacy-content .privacy-section h5 {
   color: var(--heading-color);
   font-size: 18px;
@@ -4010,6 +4016,7 @@ section,
   display: block;
 }
 
+.privacy .privacy-content .privacy-section .security-measures .measure-item h4,
 .privacy .privacy-content .privacy-section .security-measures .measure-item h5 {
   margin-bottom: 15px;
 }
@@ -4051,6 +4058,7 @@ section,
   flex: 1;
 }
 
+.privacy .privacy-content .privacy-section .rights-list .right-item div h4,
 .privacy .privacy-content .privacy-section .rights-list .right-item div h5 {
   margin-bottom: 10px;
 }
@@ -5649,4 +5657,33 @@ section,
   .book-demo .book-demo-widget {
     height: 900px;
   }
+}
+
+/*--------------------------------------------------------------
+# Accessibility: text contrast (WCAG AA 4.5:1)
+# These elements used a 20–40% transparent mix of --default-color
+# (#858585 / #949494 on white, ≈3–3.7:1). Use the solid default
+# text color (#666666, 5.7:1) instead.
+--------------------------------------------------------------*/
+.page-title .title-wrapper p,
+.page-title .breadcrumbs .breadcrumb .breadcrumb-item,
+.page-title .breadcrumbs .breadcrumb .breadcrumb-item a,
+.terms-of-service .tos-content .content-section p,
+.terms-of-service .tos-content .content-section li,
+.terms-of-service .tos-content .content-section .disclaimer-box p,
+.terms-of-service .tos-content .content-section .disclaimer-box ul li {
+  color: var(--default-color);
+}
+
+/* Hero eyebrow: plain-language description of the product above the tagline H1 */
+.hero .hero-content .hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--accent-color);
+  background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
 }

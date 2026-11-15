@@ -1,66 +1,20 @@
+# Gymivida marketing site – https://gymivida.pyraven.com
+#
+# robots.txt only controls crawling. Pages that must stay out of search
+# results (e.g. /en/register/success) use a noindex meta tag, which crawlers
+# can only read if the page is NOT blocked here. CSS, JS, fonts and images
+# under /assets/ and /vendor/ must stay crawlable so Google can render pages.
+
 User-agent: *
-
-# Disallow admin and sensitive areas
 Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /api/admin/*
-Disallow: /filament/*
-Disallow: /_debugbar/*
-Disallow: /telescope/*
-Disallow: /horizon/*
-Disallow: /storage/*
-Disallow: /vendor/*
-Disallow: /node_modules/*
-Disallow: /.env
-Disallow: /config/*
-Disallow: /database/*
-Disallow: /routes/*
-Disallow: /app/*
-Disallow: /resources/*
-
-# Block specific search engines from admin areas
-User-agent: Googlebot
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /filament/*
-
-User-agent: Bingbot
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /filament/*
-
-User-agent: Slurp
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /filament/*
-
-User-agent: DuckDuckBot
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /filament/*
-
-User-agent: Baiduspider
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /filament/*
-
-User-agent: YandexBot
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /master-admin
-Disallow: /master-admin/*
-Disallow: /filament/*
+Disallow: /filament
+Disallow: /livewire
+Disallow: /horizon
+Disallow: /telescope
+Disallow: /_debugbar
+Disallow: /_ignition
+Disallow: /api/
+Disallow: /locale/
+Disallow: /up
 
 Sitemap: https://gymivida.pyraven.com/sitemap.xml

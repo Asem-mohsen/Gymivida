@@ -128,7 +128,7 @@
 }
 
 .registration-form label small {
-  color: color-mix(in srgb, var(--default-color), transparent 25%);
+  color: var(--default-color);
 }
 
 .registration-form input.is-invalid,
