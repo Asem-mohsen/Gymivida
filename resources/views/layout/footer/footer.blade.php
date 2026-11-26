@@ -21,7 +21,7 @@
         <ul>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}">{{ __('nav.home') }}</a></li>
           <li><a href="{{ route('registration.show', ['locale' => $currentLocale]) }}">{{ __('registration.page_title') }}</a></li>
-          <li><a href="{{ config('app.affiliate_url') }}" target="_blank" rel="noopener noreferrer" aria-label="Affiliate" title="Affiliate">{{__('nav.affiliate')}}</a></li>
+          <li><a href="{{ str_replace('{locale}', $currentLocale, config('app.affiliate_url')) }}" target="_blank" rel="noopener noreferrer">{{__('nav.affiliate')}}</a></li>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#pricing">{{ __('nav.pricing') }}</a></li>
           <li><a href="{{ route('terms', ['locale' => $currentLocale]) }}">{{ __('nav.terms') }}</a></li>
           <li><a href="{{ route('privacy', ['locale' => $currentLocale]) }}">{{ __('nav.privacy') }}</a></li>

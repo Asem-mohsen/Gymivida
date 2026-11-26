@@ -245,6 +245,10 @@
           showLocalFieldError(password, cfg.i18n.passwordMin || 'Password must be at least 8 characters.');
           return false;
         }
+        if (!/[A-Z]/.test(password.value) || !/[0-9]/.test(password.value)) {
+          showLocalFieldError(password, cfg.i18n.passwordStrength || 'Password must contain at least one capital letter and one number.');
+          return false;
+        }
         if (password.value !== confirm.value) {
           showLocalFieldError(confirm, cfg.i18n.passwordMismatch || 'Passwords do not match.');
           return false;

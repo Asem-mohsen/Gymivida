@@ -24,7 +24,7 @@ class SaveDraftRequest extends FormRequest
             'owner_email' => ['nullable', 'email', 'max:255'],
             'owner_phone' => ['nullable', 'string', 'max:50'],
             'owner_gender' => ['nullable', 'in:male,female'],
-            'owner_password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'owner_password' => ['nullable', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[0-9]/', 'confirmed'],
             // Must be listed so validated() forwards it to Website B's confirmed rule.
             'owner_password_confirmation' => ['nullable', 'string'],
             'gym_name' => ['nullable', 'array'],

@@ -358,6 +358,7 @@ window.GymRegistration = {
     next: @json(__('registration.next')),
     submit: @json(__('registration.submit')),
     passwordMin: @json(__('registration.password_min')),
+    passwordStrength: @json(__('registration.password_strength')),
     passwordMismatch: @json(__('registration.password_mismatch')),
     showPassword: @json(__('registration.show_password')),
     hidePassword: @json(__('registration.hide_password')),
