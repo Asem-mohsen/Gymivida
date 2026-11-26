@@ -9,6 +9,16 @@ trait LocalizesRegistrationAttributes
     /**
      * @return array<string, string>
      */
+    public function messages(): array
+    {
+        return [
+            'owner_password.regex' => __('registration.password_strength'),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
     public function attributes(): array
     {
         return [

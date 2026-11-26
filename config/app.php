@@ -53,10 +53,10 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost'),
-    'affiliate_url' => env('AFFILIATE_URL', 'https://gymivida.com/affiliate'),
+    'affiliate_url' => env('AFFILIATE_URL', 'https://gymivida.com/{locale}/affiliate'),
     'gymivida_website' => env('GIMIVIDA_WEBSITE', 'https://gymivida.com'),
     'gymivida_phone' => env('GIMIVIDA_PHONE', '+201027885933'),
-    'gymivida_email' => env('GIMIVIDA_EMAIL', 'support@gymivida.cloud'),
+    'gymivida_email' => env('GIMIVIDA_EMAIL', 'info@gymivida.com'),
     'home_page_cache_ttl' => env('HOME_PAGE_CACHE_TTL', 10),
     'calendly_url' => env('CALENDLY_URL', ''),
     'gymivida_twitter' => env('GIMIVIDA_TWITTER', 'https://x.com/gymivida'),

@@ -11,5 +11,5 @@ return [
     'terms' => 'Terms',
     'privacy' => 'Privacy',
     'refund_policy' => 'Refund Policy',
-    'affiliate' => 'Affiliate',
+    'affiliate' => 'Affiliate program',
 ];
