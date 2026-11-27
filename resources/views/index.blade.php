@@ -597,14 +597,7 @@
                 <div class="row g-4">
                   <div class="col-md-6">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }}" srcset="{{ asset('assets/img/portfolio/dashboard/dashboard-stat-600.webp') }} 600w, {{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.dashboard_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
-                      <div class="project-overlay">
-                        <div class="overlay-content">
-                          <a href="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }}" class="view-project glightbox" aria-label="View project image">
-                            <i class="bi bi-eye"></i>
-                          </a>
-                        </div>
-                      </div>
+                      <x-system-preview-image slug="dashboard-overview" :alt="__('system.dashboard_image_alt')" />
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -634,7 +627,7 @@
                 <div class="row g-4">
                   <div class="col-md-6 order-md-2">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/memberships/membership-stats.webp') }}" srcset="{{ asset('assets/img/portfolio/memberships/membership-stats-600.webp') }} 600w, {{ asset('assets/img/portfolio/memberships/membership-stats.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.membership_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
+                      <x-system-preview-image slug="membership-management" :alt="__('system.membership_image_alt')" />
                     </div>
                   </div>
                   <div class="col-md-6 order-md-1">
@@ -664,7 +657,7 @@
                 <div class="row g-4">
                   <div class="col-md-6">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/staff/staff-stats.webp') }}" srcset="{{ asset('assets/img/portfolio/staff/staff-stats-600.webp') }} 600w, {{ asset('assets/img/portfolio/staff/staff-stats.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.trainers_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
+                      <x-system-preview-image slug="trainer-management" :alt="__('system.trainers_image_alt')" />
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -694,7 +687,7 @@
                 <div class="row g-4">
                   <div class="col-md-6 order-md-2">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }}" srcset="{{ asset('assets/img/portfolio/dashboard/dashboard-stat-600.webp') }} 600w, {{ asset('assets/img/portfolio/dashboard/dashboard-stat.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.reports_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
+                      <x-system-preview-image slug="analytics-reports" :alt="__('system.reports_image_alt')" />
                     </div>
                   </div>
                   <div class="col-md-6 order-md-1">
@@ -724,7 +717,7 @@
                 <div class="row g-4">
                   <div class="col-md-6">
                     <div class="project-visual">
-                      <img src="{{ asset('assets/img/portfolio/branches/multi-branch.webp') }}" srcset="{{ asset('assets/img/portfolio/branches/multi-branch-600.webp') }} 600w, {{ asset('assets/img/portfolio/branches/multi-branch.webp') }} 1024w" sizes="(min-width: 768px) 50vw, 100vw" alt="{{ __('system.branches_title') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
+                      <x-system-preview-image slug="multi-branch-management" :alt="__('system.branches_image_alt')" />
                     </div>
                   </div>
                   <div class="col-md-6">

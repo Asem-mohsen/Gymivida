@@ -39,4 +39,10 @@ return [
     'scope_centralized' => 'Centralized Control',
     'scope_area_scoring' => 'Area-Based Scoring',
     'scope_branch_analytics' => 'Branch Analytics',
+    'dashboard_image_alt' => 'Gymivida admin dashboard with member, revenue and attendance KPIs, trend sparklines and top classes.',
+    'membership_image_alt' => 'Gymivida subscriptions list with status, branch and plan filters and active or expiring memberships.',
+    'trainers_image_alt' => 'Gymivida classes list showing assigned trainers, weekly schedules and monthly pricing per class.',
+    'reports_image_alt' => 'Gymivida payments analytics with income, pending and failed payments, revenue trend and CSV export.',
+    'branches_image_alt' => 'Gymivida score dashboard comparing branch scores and review levels across Cairo, Giza and Alexandria.',
+    'view_full_image' => 'View full screenshot',
 ];
