@@ -341,16 +341,29 @@
           </div>
         </div>
 
+        <!-- Upgrade mode (shown only when opened with an upgrade_token) -->
+        <div class="upgrade-mode-bar d-none js-upgrade-mode-bar">
+          <a href="{{ rtrim((string) config('app.gymivida_website'), '/') }}/admin/site-settings?step=4" class="upgrade-back-link">
+            <i class="bi {{ $direction === 'rtl' ? 'bi-arrow-right' : 'bi-arrow-left' }}" aria-hidden="true"></i>
+            {{ __('pricing.back_to_dashboard') }}
+          </a>
+        </div>
+        <div class="upgrade-expired-alert d-none js-upgrade-expired" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ __('pricing.upgrade_link_expired') }}</span>
+        </div>
+
         <!-- Pricing Cards -->
         <div class="row gy-4 justify-content-center" data-aos="fade-up" data-aos-delay="300">
 
           @foreach($products as $index => $product)
             <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ 300 + ($index * 100) }}">
-              <div class="pricing-card {{ $product->name === 'Professional' ? 'featured' : '' }}" data-plan-id="{{ $product->id }}">
-                
+              <div class="pricing-card {{ $product->name === 'Professional' ? 'featured' : '' }}" data-plan-id="{{ $product->id }}" data-plan-name="{{ $product->getTranslation('name', 'en') }}">
+
                 @if($product->getTranslation('name', 'en') === 'Professional')
                   <div class="featured-badge">{{ __('pricing.most_popular') }}</div>
                 @endif
+                <div class="current-plan-badge d-none">{{ __('pricing.current_plan') }}</div>
 
                 <div class="pricing-header">
                   <h3>{{ $product->getTranslation('name', app()->getLocale()) }}</h3>
@@ -416,6 +429,9 @@
                     type="button"
                     class="pricing-btn js-upgrade-plan-btn d-none {{ $product->getTranslation('name', 'en') === 'Professional' ? 'btn-featured' : '' }}"
                     data-plan-id="{{ $product->id }}"
+                    data-plan-name="{{ $planEnName }}"
+                    data-upgrade-label="{{ __('pricing.upgrade_to_this_plan') }}"
+                    disabled
                   >
                     {{ __('pricing.upgrade_to_this_plan') }}
                   </button>
@@ -468,6 +484,9 @@
                         type="button"
                         class="pricing-btn js-upgrade-plan-btn d-none"
                         data-plan-id="{{ $product->id }}"
+                        data-plan-name="{{ $product->getTranslation('name', 'en') }}"
+                        data-upgrade-label="{{ __('pricing.upgrade') }}"
+                        disabled
                       >
                         {{ __('pricing.upgrade') }}
                       </button>
@@ -1566,10 +1585,47 @@
                 // ignore
             }
 
+            // Plan ids the gym may upgrade to; filled only by a successful validate-token call.
+            // Nothing outside this set can ever reach /api/subscription/upgrade.
+            const upgradeState = { token: upgradeToken, allowedIds: new Set(), inFlight: false };
+
+            // Enter upgrade mode right away: no sign-up CTAs, upgrade buttons disabled while loading.
             const pricingSection = document.getElementById('pricing');
+            document.documentElement.classList.add('js-upgrade-mode');
             if (pricingSection) {
                 pricingSection.classList.add('js-upgrade-loading');
             }
+            document.querySelectorAll('.js-get-started').forEach((el) => el.classList.add('d-none'));
+            document.querySelectorAll('.js-upgrade-mode-bar').forEach((el) => el.classList.remove('d-none'));
+            const upgradeActionsRow = document.querySelector('.js-upgrade-actions-row');
+            if (upgradeActionsRow) {
+                upgradeActionsRow.classList.remove('d-none');
+            }
+            getUpgradeButtons().forEach((btn) => {
+                btn.classList.remove('d-none');
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+            });
+            scrollToPricing();
+
+            document.addEventListener('click', function(e) {
+                const target = e.target;
+                if (!(target instanceof Element)) {
+                    return;
+                }
+                const upgradeBtn = target.closest('.js-upgrade-plan-btn');
+                if (!(upgradeBtn instanceof HTMLButtonElement) || upgradeBtn.disabled || upgradeState.inFlight) {
+                    return;
+                }
+                const selectedPlanId = String(upgradeBtn.dataset.planId || '');
+                if (!upgradeState.allowedIds.has(selectedPlanId)) {
+                    return;
+                }
+                upgradeState.inFlight = true;
+                // On success the browser is leaving for the payment page, so keep everything locked.
+                runUpgrade({ token: upgradeState.token, selectedPlanId, upgradeBtn })
+                    .then((ok) => { if (ok === false) { upgradeState.inFlight = false; } });
+            });
 
             const gymividaWebsiteBaseUrl = @json(rtrim((string) config('app.gymivida_website'), '/'));
             fetch(`${gymividaWebsiteBaseUrl}/api/v1/subscription/validate-token`, {
@@ -1581,100 +1637,106 @@
                 body: JSON.stringify({ token: upgradeToken }),
             })
             .then(async (response) => {
-                if (response.status === 403) {
-                    return { isValid: false };
-                }
                 if (!response.ok) {
                     throw new Error(`Token validation failed (${response.status})`);
                 }
-                const payload = await response.json().catch(() => ({}));
-                return { isValid: true, payload };
-            })
-            .then(({ isValid, payload }) => {
-                if (!isValid) {
-                    return;
+                const payload = await response.json();
+                if (!payload || payload.status === false || !payload.data || typeof payload.data !== 'object') {
+                    throw new Error('Token validation failed');
                 }
-                const currentPlanId =
-                    payload?.current_plan_id ??
-                    payload?.currentPlanId ??
-                    payload?.data?.current_plan_id ??
-                    payload?.data?.currentPlanId ??
-                    null;
-                enableUpgradeUI({ upgradeToken, currentPlanId });
+                applyUpgradeState(payload.data, upgradeState);
             })
             .catch(() => {
-                // fail closed
+                // Fail closed: 403 (expired / used), network error or bad payload.
+                upgradeState.allowedIds.clear();
+                getUpgradeButtons().forEach((btn) => { btn.disabled = true; });
+                document.querySelectorAll('.js-upgrade-expired').forEach((el) => el.classList.remove('d-none'));
             })
             .finally(() => {
                 if (pricingSection) {
                     pricingSection.classList.remove('js-upgrade-loading');
                 }
+                getUpgradeButtons().forEach((btn) => btn.removeAttribute('aria-busy'));
+                requestAnimationFrame(scrollToPricing);
             });
         }
 
-        function enableUpgradeUI({ upgradeToken, currentPlanId }) {
-            document.documentElement.classList.add('js-upgrade-mode');
+        function getUpgradeButtons() {
+            return document.querySelectorAll('.js-upgrade-plan-btn[data-plan-id]');
+        }
 
-            document.querySelectorAll('.pricing-card[data-plan-id]').forEach((card) => {
-                const planId = card.getAttribute('data-plan-id');
-                const getStarted = card.querySelector('.js-get-started');
-                const upgradeBtn = card.querySelector('.js-upgrade-plan-btn[data-plan-id]');
+        function scrollToPricing() {
+            const section = document.getElementById('pricing');
+            if (!section) {
+                return;
+            }
+            // Home sections use content-visibility placeholders; reveal them so the offset is real.
+            document.querySelectorAll('body.home-page main.main > section').forEach((s) => {
+                s.style.contentVisibility = 'visible';
+            });
+            const margin = parseInt(getComputedStyle(section).scrollMarginTop, 10) || 0;
+            window.scrollTo({ top: Math.max(0, section.getBoundingClientRect().top + window.scrollY - margin), behavior: 'auto' });
+        }
 
-                if (getStarted) {
-                    getStarted.classList.add('d-none');
-                }
-                if (upgradeBtn) {
-                    upgradeBtn.classList.remove('d-none');
-                    upgradeBtn.dataset.upgradeToken = upgradeToken;
-                }
-                if (currentPlanId !== null && String(currentPlanId) === String(planId)) {
-                    card.classList.add('current-plan');
-                    if (upgradeBtn) {
-                        upgradeBtn.disabled = true;
-                        upgradeBtn.textContent = @json(__('pricing.current_plan'));
-                    }
+        function applyUpgradeState(data, upgradeState) {
+            const normalizeName = (value) => String(value ?? '').trim().toLowerCase();
+            const currentPlanName = normalizeName(data.current_plan);
+
+            // id -> English name, as the platform reports it.
+            const allowed = new Map();
+            (Array.isArray(data.allowed_upgrades) ? data.allowed_upgrades : []).forEach((plan) => {
+                if (plan && plan.id !== undefined && plan.id !== null && String(plan.id) !== '') {
+                    allowed.set(String(plan.id), normalizeName(plan.name));
                 }
             });
 
-            const upgradeActionsRow = document.querySelector('.js-upgrade-actions-row');
-            if (upgradeActionsRow) {
-                upgradeActionsRow.classList.remove('d-none');
-                upgradeActionsRow.querySelectorAll('.js-upgrade-plan-btn[data-plan-id]').forEach((btn) => {
-                    btn.classList.remove('d-none');
-                    btn.dataset.upgradeToken = upgradeToken;
-                    if (currentPlanId !== null && String(currentPlanId) === String(btn.dataset.planId)) {
-                        btn.disabled = true;
-                        btn.textContent = @json(__('pricing.current_plan'));
+            const classify = (planId, planName) => {
+                const name = normalizeName(planName);
+                if (currentPlanName && name === currentPlanName) {
+                    return 'current';
+                }
+                if (allowed.has(planId)) {
+                    // Safety net: if the platform names this id differently, don't sell the wrong plan.
+                    const allowedName = allowed.get(planId);
+                    if (!allowedName || allowedName === name) {
+                        return 'upgrade';
                     }
-                });
-            }
+                }
+                return 'downgrade';
+            };
 
-            if (currentPlanId !== null) {
-                const currentHeader = document.querySelector(`.comparison-table thead th[data-plan-id="${currentPlanId}"]`);
-                if (currentHeader) {
-                    currentHeader.classList.add('current-plan');
-                }
-            }
+            const labels = {
+                current: @json(__('pricing.current_plan')),
+                downgrade: @json(__('pricing.downgrade')),
+            };
 
-            document.addEventListener('click', function(e) {
-                const target = e.target;
-                if (!(target instanceof HTMLElement)) {
-                    return;
+            upgradeState.allowedIds.clear();
+
+            getUpgradeButtons().forEach((btn) => {
+                const planId = String(btn.dataset.planId || '');
+                const state = classify(planId, btn.dataset.planName);
+                btn.dataset.upgradeState = state;
+                btn.disabled = state !== 'upgrade';
+                btn.textContent = state === 'upgrade' ? (btn.dataset.upgradeLabel || btn.textContent) : labels[state];
+                if (state === 'upgrade') {
+                    upgradeState.allowedIds.add(planId);
                 }
-                const upgradeBtn = target.closest('.js-upgrade-plan-btn');
-                if (!(upgradeBtn instanceof HTMLButtonElement)) {
-                    return;
+            });
+
+            document.querySelectorAll('.pricing-card[data-plan-id]').forEach((card) => {
+                const state = classify(String(card.dataset.planId || ''), card.dataset.planName);
+                card.classList.toggle('current-plan', state === 'current');
+                card.classList.toggle('is-downgrade', state === 'downgrade');
+                const badge = card.querySelector('.current-plan-badge');
+                if (badge) {
+                    badge.classList.toggle('d-none', state !== 'current');
                 }
-                if (upgradeBtn.disabled) {
-                    return;
-                }
-                const selectedPlanId = upgradeBtn.dataset.planId;
-                const token = upgradeBtn.dataset.upgradeToken;
-                if (!selectedPlanId || !token) {
-                    return;
-                }
-                runUpgrade({ token, selectedPlanId, upgradeBtn });
-            }, { passive: true });
+            });
+
+            document.querySelectorAll('.comparison-table thead th[data-plan-id]').forEach((th) => {
+                const btn = document.querySelector(`.js-upgrade-actions-row .js-upgrade-plan-btn[data-plan-id="${CSS.escape(th.dataset.planId || '')}"]`);
+                th.classList.toggle('current-plan', !!btn && btn.dataset.upgradeState === 'current');
+            });
         }
 
         function runUpgrade({ token, selectedPlanId, upgradeBtn }) {
@@ -1683,7 +1745,7 @@
             upgradeBtn.classList.add('js-upgrading');
             upgradeBtn.textContent = @json(__('pricing.upgrading'));
 
-            fetch('/api/subscription/upgrade', {
+            return fetch('/api/subscription/upgrade', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -1752,6 +1814,7 @@
                 upgradeBtn.disabled = false;
                 upgradeBtn.classList.remove('js-upgrading');
                 upgradeBtn.textContent = originalText;
+                return false;
             });
         }
     });
