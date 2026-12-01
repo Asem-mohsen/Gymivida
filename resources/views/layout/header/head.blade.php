@@ -83,6 +83,9 @@
             ];
         }
         $schemaGraph[] = $webPage;
+        if ($seoPage) {
+            array_push($schemaGraph, ...$seoService->extraSchema($seoPage, $currentLocale));
+        }
 
         if ($seoPage === 'home') {
             $software = [

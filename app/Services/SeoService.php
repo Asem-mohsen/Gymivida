@@ -20,8 +20,13 @@ class SeoService
         'home' => ['route' => 'home', 'breadcrumb' => null],
         'faq' => ['route' => 'faqs', 'breadcrumb' => 'faq.breadcrumb'],
         'register' => ['route' => 'registration.show', 'breadcrumb' => 'registration.page_title'],
+        'demo' => ['route' => 'demo.show', 'breadcrumb' => 'interactive_demo.cta'],
         'privacy' => ['route' => 'privacy', 'breadcrumb' => 'privacy.breadcrumb'],
         'terms' => ['route' => 'terms', 'breadcrumb' => 'terms.breadcrumb'],
+        'compare' => ['route' => 'compare.index', 'breadcrumb' => 'compare.breadcrumb'],
+        'compare_spreadsheets' => ['route' => 'compare.spreadsheets', 'breadcrumb' => 'compare.spreadsheets.title', 'parent' => 'compare'],
+        'compare_traditional' => ['route' => 'compare.traditional', 'breadcrumb' => 'compare.traditional.title', 'parent' => 'compare'],
+        'compare_competitors' => ['route' => 'compare.competitors', 'breadcrumb' => 'compare.competitors.title', 'parent' => 'compare'],
     ];
 
     public function trialDays(): ?int
@@ -70,10 +75,49 @@ class SeoService
             return [];
         }
 
-        return [
-            ['name' => __('nav.home', [], $locale), 'url' => route('home', ['locale' => $locale])],
-            ['name' => __($config['breadcrumb'], [], $locale), 'url' => route($config['route'], ['locale' => $locale])],
-        ];
+        $crumbs = [['name' => __('nav.home', [], $locale), 'url' => route('home', ['locale' => $locale])]];
+
+        // Nested pages (e.g. a comparison under /compare) get their parent crumb first
+        if (isset($config['parent'], self::PAGES[$config['parent']])) {
+            $parent = self::PAGES[$config['parent']];
+            $crumbs[] = ['name' => __($parent['breadcrumb'], [], $locale), 'url' => route($parent['route'], ['locale' => $locale])];
+        }
+
+        $crumbs[] = ['name' => __($config['breadcrumb'], [], $locale), 'url' => route($config['route'], ['locale' => $locale])];
+
+        return $crumbs;
+    }
+
+    /**
+     * Extra JSON-LD nodes for a page, beyond Organization/WebSite/WebPage/BreadcrumbList.
+     * The /compare hub lists its comparison pages as an ItemList.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function extraSchema(string $page, ?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+
+        if ($page !== 'compare') {
+            return [];
+        }
+
+        $items = [];
+        foreach (ComparisonService::PAGES as $key => $routeName) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => count($items) + 1,
+                'name' => __("compare.cards.$key.title", [], $locale),
+                'url' => route($routeName, ['locale' => $locale]),
+            ];
+        }
+
+        return [[
+            '@type' => 'ItemList',
+            '@id' => route('compare.index', ['locale' => $locale]).'#comparisons',
+            'name' => __('compare.hub.pages_title', [], $locale),
+            'itemListElement' => $items,
+        ]];
     }
 
     private function line(string $key, string $fallbackKey, ?int $days, string $locale): string

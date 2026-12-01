@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -13,19 +12,14 @@ class SeoTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private const INDEXABLE = ['', '/faq', '/register', '/privacy', '/terms'];
+    private const INDEXABLE = ['', '/faq', '/register', '/privacy', '/terms', '/compare', '/compare/gymivida-vs-spreadsheets', '/compare/gymivida-vs-traditional-gym-management', '/compare/gymivida-vs-competitors'];
 
     protected function setUp(): void
     {
         parent::setUp();
 
         // Same approach as GymRegistrationFlowTest: pages render real plans/FAQs from MySQL.
-        config([
-            'database.default' => 'mysql',
-            'database.connections.mysql.database' => 'gymivida-marketing-pyraven',
-        ]);
-        DB::purge('mysql');
-        DB::reconnect('mysql');
+        $this->useMarketingDatabase();
     }
 
     public function test_indexable_pages_have_unique_titles_descriptions_and_language_alternates(): void

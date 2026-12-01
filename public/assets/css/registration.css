@@ -742,3 +742,178 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Social sign-up (Continue with Google / Facebook) */
+.social-signup {
+  margin-bottom: 1.25rem;
+}
+
+.social-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 75%);
+  background: var(--surface-color);
+  color: var(--heading-color);
+  font-family: var(--nav-font);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.social-btn:hover:not(:disabled) {
+  border-color: var(--heading-color);
+}
+
+.social-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--heading-color), transparent 50%);
+  outline-offset: 2px;
+}
+
+.social-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.social-btn.is-loading {
+  opacity: 1;
+  cursor: progress;
+}
+
+.social-btn-icon {
+  display: inline-flex;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.social-btn--facebook .social-btn-icon,
+.social-linked-icon--facebook {
+  color: #1877f2;
+}
+
+.social-btn-spinner {
+  display: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid color-mix(in srgb, var(--heading-color), transparent 70%);
+  border-top-color: var(--heading-color);
+  border-radius: 50%;
+  animation: social-spin 0.8s linear infinite;
+}
+
+.social-btn.is-loading .social-btn-icon {
+  display: none;
+}
+
+.social-btn.is-loading .social-btn-spinner {
+  display: inline-block;
+}
+
+@keyframes social-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-btn-spinner { animation-duration: 2s; }
+}
+
+.social-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--default-color), transparent 25%);
+  text-align: center;
+}
+
+.social-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--default-color), transparent 35%);
+}
+
+.social-divider::before,
+.social-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid color-mix(in srgb, var(--default-color), transparent 85%);
+}
+
+.social-linked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--heading-color), transparent 75%);
+  background: color-mix(in srgb, var(--heading-color), transparent 94%);
+}
+
+.social-linked-icon {
+  display: inline-flex;
+  font-size: 1.4rem;
+}
+
+.social-linked-text {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  color: var(--heading-color);
+  overflow-wrap: anywhere;
+}
+
+.social-linked-text small {
+  color: color-mix(in srgb, var(--default-color), transparent 20%);
+}
+
+.social-unlink {
+  background: transparent;
+  border: 0;
+  padding: 0.25rem 0;
+  color: var(--heading-color);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.social-unlink:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Email confirmed by Google/Facebook: filled, locked, marked verified */
+.registration-form input.is-verified {
+  color: color-mix(in srgb, var(--default-color), transparent 25%);
+  cursor: not-allowed;
+}
+
+.email-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  color: #198754;
+  font-weight: 600;
+}
+
+/* "Try Interactive Demo" under the register page title */
+.registration-demo-cta {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+}

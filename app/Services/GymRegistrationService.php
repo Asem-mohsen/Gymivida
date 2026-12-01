@@ -19,6 +19,7 @@ class GymRegistrationService
     public function __construct(
         protected GymRegistrationClient $client,
         protected ProductService $productService,
+        protected DemoService $demo,
     ) {}
 
     public function resolvePlanFromQuery(?string $planSlug, ?string $billing): array
@@ -66,6 +67,8 @@ class GymRegistrationService
             'plan_name' => $attributes['plan_name'] ?? null,
             'billing_cycle' => $attributes['billing_cycle'] ?? 'monthly',
             'source' => 'marketing_site',
+            // Visitors coming back from the interactive demo: source=demo + demo_ref.
+            ...$this->demo->registrationAttribution(),
         ], fn ($value) => $value !== null && $value !== ''));
 
         if (! $result['ok'] || empty($result['data']['reference'])) {
@@ -118,6 +121,7 @@ class GymRegistrationService
 
         if ($result['ok']) {
             Session::forget([self::SESSION_TOKEN_KEY, self::SESSION_IDEMPOTENCY_KEY]);
+            $this->demo->forgetDemoRef();
         }
 
         return $result;

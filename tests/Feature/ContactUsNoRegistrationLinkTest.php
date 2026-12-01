@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Mail\CompleteRegistrationMail;
 use App\Mail\NewContactSubmissionMail;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -16,13 +15,7 @@ class ContactUsNoRegistrationLinkTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
-        config([
-            'database.default' => 'mysql',
-            'database.connections.mysql.database' => 'gymivida-marketing-pyraven',
-        ]);
-        DB::purge('mysql');
-        DB::reconnect('mysql');
+        $this->useMarketingDatabase();
     }
 
     public function test_contact_submission_never_sends_registration_email(): void

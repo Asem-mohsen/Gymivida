@@ -12,6 +12,7 @@ Public site languages: **English** (`/en`) and **Arabic** (`/ar`). English is th
 | Email localization | EN/AR transactional mail that survives queues and admin resends | `app/Services/EmailLocaleResolver.php`, `app/Mail/LocalizedMailable.php`, `lang/{en,ar}/mail.php`, `docs/email-localization.md` |
 | Contact form | Capture inquiries; notify admin; store initiating locale | `app/Services/ContactUsService.php`, `app/Mail/*`, `resources/views/emails/*` |
 | Gym registration | Multi-step owner registration against the gym platform API | `app/Services/GymRegistrationService.php`, `app/Http/Controllers/Registration*` |
+| Social sign-up | "Continue with Google/Facebook" on step 1; OAuth runs on the gym platform, this site redeems a single-use code. Off until `SOCIAL_REGISTRATION_ENABLED=true` | `app/Services/SocialRegistrationService.php`, `app/Http/Controllers/SocialRegistrationController.php`, `docs/social-registration-platform-prompt.md` |
 | Documentation downloads | Locale-aware PDF demos | `app/Services/DocumentationService.php`, `AppLocale` on `documentations` |
 | Filament admin | Manage contacts, FAQs, products, docs, sitemap | `app/Filament/` |
 | Sitemap | Generate locale-prefixed URLs | `app/Console/Commands/GenerateSitemap.php` |

@@ -5773,3 +5773,169 @@ section,
   color: var(--accent-color);
   background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
 }
+
+
+/*--------------------------------------------------------------
+# "Try Interactive Demo" CTAs (nav, hero, features, pricing)
+--------------------------------------------------------------*/
+.btn-demo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 12px 26px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent-color);
+  color: var(--accent-color);
+  background: transparent;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.btn-demo i {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.btn-demo:hover,
+.btn-demo:focus-visible {
+  background-color: var(--accent-color);
+  color: var(--contrast-color);
+  transform: translateY(-2px);
+}
+
+.hero .hero-cta {
+  flex-wrap: wrap;
+}
+
+.demo-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.demo-cta p {
+  margin: 0;
+  color: var(--default-color);
+}
+
+/* "See Gymivida in Action": keep each button's label on one line; wrap the buttons instead */
+.portfolio .portfolio-conclusion .conclusion-content .conclusion-actions {
+  flex-wrap: wrap;
+  row-gap: 16px;
+}
+
+.portfolio .portfolio-conclusion .conclusion-content .conclusion-actions .primary-action,
+.portfolio .portfolio-conclusion .conclusion-content .conclusion-actions .secondary-action {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Contact form: Cloudflare Turnstile widget */
+.contact-turnstile {
+  min-height: 65px;
+}
+
+/*--------------------------------------------------------------
+# Home: Compare Gymivida section (links to /compare)
+--------------------------------------------------------------*/
+.home-compare-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 28px 24px;
+  background: var(--surface-color);
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 85%);
+  border-radius: 10px;
+  color: var(--default-color);
+  transition: 0.3s;
+}
+
+.home-compare-card:hover,
+.home-compare-card:focus-visible {
+  color: var(--default-color);
+  border-color: var(--accent-color);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--default-color), transparent 88%);
+  transform: translateY(-3px);
+}
+
+.home-compare-card > i {
+  font-size: 1.8rem;
+  color: var(--accent-color);
+  margin-bottom: 12px;
+}
+
+.home-compare-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin-bottom: 8px;
+}
+
+.home-compare-card p {
+  flex-grow: 1;
+  margin-bottom: 16px;
+}
+
+.home-compare-more {
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.home-compare-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: 4px;
+  background: var(--accent-color);
+  color: var(--contrast-color);
+  font-weight: 600;
+}
+
+.home-compare-btn:hover,
+.home-compare-btn:focus-visible {
+  background: color-mix(in srgb, var(--accent-color), transparent 15%);
+  color: var(--contrast-color);
+}
+
+.home-compare-more i,
+.home-compare-btn i {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+
+.home-compare-card:hover .home-compare-more i,
+.home-compare-btn:hover i {
+  transform: translateX(4px);
+}
+
+[dir="rtl"] .home-compare-more i,
+[dir="rtl"] .home-compare-btn i {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .home-compare-card:hover .home-compare-more i,
+[dir="rtl"] .home-compare-btn:hover i {
+  transform: scaleX(-1) translateX(4px);
+}
+
+@media (max-width: 575.98px) {
+  .home-compare-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-compare-card,
+  .home-compare-more i,
+  .home-compare-btn i {
+    transition: none;
+  }
+}

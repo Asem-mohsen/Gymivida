@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    // Cloudflare Turnstile on the contact form (keys from the Cloudflare dashboard).
+    'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', false),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Gym Platform (Website B)
@@ -49,6 +56,25 @@ return [
         'url' => env('GYM_PLATFORM_URL', 'https://gymivida.com'),
         'api_key' => env('GYM_PLATFORM_API_KEY'),
         'timeout' => env('GYM_PLATFORM_TIMEOUT', 30),
+        // "Continue with Google/Facebook" on the register form. OAuth runs on the gym
+        // platform; keep this off until the platform's social-registration API is live.
+        'social_registration' => [
+            'enabled' => (bool) env('SOCIAL_REGISTRATION_ENABLED', false),
+            'providers' => ['google', 'facebook'],
+        ],
+        // "Try Interactive Demo" (/{locale}/demo). The platform builds a read-only demo
+        // dashboard; this site only collects the form and redirects to the one-time launch URL.
+        'demo' => [
+            // Optional overrides so the demo can be tested against another platform
+            // (e.g. https://dev.gymivida.com) before it reaches gymivida.com. Empty = use
+            // GYM_PLATFORM_URL / GYM_PLATFORM_API_KEY.
+            'url' => env('DEMO_PLATFORM_URL'),
+            'api_key' => env('DEMO_PLATFORM_API_KEY'),
+            // Header holding the visitor's real IP if a CDN/proxy sits in front of this site
+            // (e.g. CF-Connecting-IP). Empty = the connecting IP, which is correct for plain nginx.
+            'client_ip_header' => env('DEMO_CLIENT_IP_HEADER'),
+            'options_cache_seconds' => 3600,
+        ],
     ],
 
 ];

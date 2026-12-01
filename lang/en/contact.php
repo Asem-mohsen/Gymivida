@@ -24,4 +24,6 @@ return [
     'send_registration_link_description' => 'I want to receive an email to set up my gym and complete the registration process',
     'send_message_button' => 'Send Message',
     'sending' => 'Sending...',
+    'captcha_required' => 'Please complete the security check.',
+    'captcha_failed' => 'The security check failed or expired. Please try again.',
 ];

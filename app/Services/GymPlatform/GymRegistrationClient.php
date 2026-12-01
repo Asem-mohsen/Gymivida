@@ -73,6 +73,42 @@ class GymRegistrationClient
         ));
     }
 
+    /**
+     * Ask the platform for a one-time URL that starts Google/Facebook OAuth on gymivida.com
+     * for this draft. The platform validates return_url against its own allowlist.
+     */
+    public function socialStart(string $token, array $payload): array
+    {
+        $response = $this->client()->post(
+            '/api/v1/gym-registrations/' . $token . '/social/start',
+            $payload
+        );
+
+        $parsed = $this->parse($response);
+        $parsed['authorize_url'] = $response->json('data.authorize_url');
+
+        return $parsed;
+    }
+
+    /**
+     * Redeem the single-use code the platform redirected back with. The platform attaches
+     * the verified social identity to the draft and returns the updated draft.
+     */
+    public function socialExchange(string $token, string $code): array
+    {
+        return $this->parse($this->client()->post(
+            '/api/v1/gym-registrations/' . $token . '/social/exchange',
+            ['code' => $code]
+        ));
+    }
+
+    public function socialUnlink(string $token): array
+    {
+        return $this->parse($this->client()->delete(
+            '/api/v1/gym-registrations/' . $token . '/social'
+        ));
+    }
+
     protected function client(): PendingRequest
     {
         return $this->baseClient()->asJson();
@@ -85,8 +121,8 @@ class GymRegistrationClient
 
     protected function baseClient(): PendingRequest
     {
-        $baseUrl = rtrim((string) config('services.gym_platform.url'), '/');
-        $apiKey = (string) config('services.gym_platform.api_key');
+        $baseUrl = $this->baseUrl();
+        $apiKey = $this->apiKey();
         $timeout = (int) config('services.gym_platform.timeout', 30);
 
         if ($baseUrl === '' || $apiKey === '') {
@@ -99,6 +135,16 @@ class GymRegistrationClient
             ->withHeaders([
                 'X-Api-Key' => $apiKey,
             ]);
+    }
+
+    public function baseUrl(): string
+    {
+        return rtrim((string) config('services.gym_platform.url'), '/');
+    }
+
+    protected function apiKey(): string
+    {
+        return (string) config('services.gym_platform.api_key');
     }
 
     protected function parse(Response $response): array

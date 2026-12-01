@@ -556,6 +556,83 @@
     });
   });
 
+  // Social sign-up: each button submits its own hidden form, which redirects to the
+  // gym platform. One request at a time; the plan chosen so far goes with it.
+  const socialButtons = document.querySelectorAll('[data-social-provider]');
+  let socialPending = false;
+
+  function resetSocialButtons() {
+    socialPending = false;
+    socialButtons.forEach((btn) => {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.classList.remove('is-loading');
+      const label = btn.querySelector('.social-btn-label');
+      if (label && btn.dataset.label) label.textContent = btn.dataset.label;
+    });
+  }
+
+  document.querySelectorAll('.social-auth-form').forEach((socialForm) => {
+    socialForm.addEventListener('submit', (event) => {
+      if (socialPending || busy || submitting) {
+        event.preventDefault();
+        return;
+      }
+      socialPending = true;
+
+      ['external_plan_id', 'plan_name', 'billing_cycle'].forEach((name) => {
+        const source = document.getElementById(name);
+        const target = socialForm.querySelector('[name="' + name + '"]');
+        if (source && target) target.value = source.value;
+      });
+
+      socialButtons.forEach((btn) => {
+        const isActive = btn.getAttribute('form') === socialForm.id;
+        const label = btn.querySelector('.social-btn-label');
+        if (label && !btn.dataset.label) btn.dataset.label = label.textContent;
+        btn.disabled = true;
+        if (isActive) {
+          btn.classList.add('is-loading');
+          btn.setAttribute('aria-busy', 'true');
+          if (label) label.textContent = cfg.i18n.socialRedirecting || label.textContent;
+        }
+      });
+    });
+  });
+
+  // Returning with the browser's Back button restores the page from cache; re-enable buttons.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) resetSocialButtons();
+  });
+
+  document.getElementById('btn-social-unlink')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    if (busy || submitting) return;
+    busy = true;
+    btn.disabled = true;
+    try {
+      const { response, json } = await api(cfg.routes.socialUnlink, { method: 'POST', body: {} });
+      if (response.ok && json.success) {
+        window.location.reload();
+        return;
+      }
+      toastError(json.message || cfg.i18n.socialUnlinkFailed);
+    } catch (e) {
+      toastError(cfg.i18n.socialUnlinkFailed);
+    } finally {
+      busy = false;
+      btn.disabled = false;
+    }
+  });
+
+  // toastr loads deferred and is configured on DOMContentLoaded, so show the toast then.
+  if (cfg.socialError || cfg.socialSuccess) {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (cfg.socialError) toastError(cfg.socialError);
+      if (cfg.socialSuccess) toastSuccess(cfg.socialSuccess);
+    });
+  }
+
   updatePlanPrices();
   renderStep();
 })();

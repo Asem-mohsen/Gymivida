@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -18,13 +17,10 @@ class GymRegistrationFlowTest extends TestCase
 
         // phpunit.xml forces sqlite/:memory:; restore the real MySQL schema for these feature tests.
         config([
-            'database.default' => 'mysql',
-            'database.connections.mysql.database' => 'gymivida-marketing-pyraven',
             'services.gym_platform.url' => 'https://gym-platform.test',
             'services.gym_platform.api_key' => 'test-key',
         ]);
-        DB::purge('mysql');
-        DB::reconnect('mysql');
+        $this->useMarketingDatabase();
     }
 
     public function test_registration_page_renders_owner_password_fields(): void

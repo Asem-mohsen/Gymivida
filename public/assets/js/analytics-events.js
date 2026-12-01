@@ -8,6 +8,9 @@
  *  - registration_submit  registration wizard submitted          (fired from registration.js)
  *  - demo_booked          Calendly demo scheduled (Calendly postMessage)
  *  - documentation_download  demo PDF download
+ *  - demo_cta_clicked     "Try Interactive Demo" CTA (placement: hero | features | pricing | system | register | compare_*)
+ *  - book_demo_click      "Book a Demo" link to the Calendly section (placement: compare_*)
+ *    (demo page events live in demo.js; registration_viewed_from_demo in registration/form.blade.php)
  *
  * Click events use one delegated listener so nothing is bound twice.
  */
@@ -29,6 +32,16 @@
     if (!link) return;
 
     var href = link.getAttribute('href') || '';
+
+    if (link.dataset.demoPlacement) {
+      window.gvTrack('demo_cta_clicked', { placement: link.dataset.demoPlacement });
+      return;
+    }
+
+    if (link.dataset.bookDemoPlacement) {
+      window.gvTrack('book_demo_click', { placement: link.dataset.bookDemoPlacement });
+      return;
+    }
 
     if (link.dataset.planSlug) {
       var billing = document.getElementById('billingToggle');

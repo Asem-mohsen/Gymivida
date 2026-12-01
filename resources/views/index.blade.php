@@ -20,13 +20,9 @@
               </p>
               <div class="hero-cta">
                 <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}" class="btn-primary">{{ __('registration.nav_register') }}</a>
-                <x-registration-video />
-                @if($demoDocumentation && $demoDocumentation->file_path)
-                  <a href="{{ $demoDocumentation->file_url }}" class="btn-secondary" download="{{ $demoDocumentation->file_name ?: basename($demoDocumentation->file_path) }}">
-                    <i class="bi bi-download"></i>
-                    {{ __('hero.download_demo') }}
-                  </a>
-                @endif
+                <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'homepage_hero']) }}" class="btn-demo" data-demo-placement="hero">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('interactive_demo.cta') }}
+                </a>
               </div>
               <!-- <div class="hero-stats" data-aos="fade-up" data-aos-delay="500">
                 <div class="stat-item">
@@ -200,6 +196,12 @@
             <div class="swiper-button-prev"></div>
             <div class="swiper-button-next"></div>
           </div>
+        </div>
+        <div class="demo-cta" data-aos="fade-up">
+          <p>{{ __('interactive_demo.services_note') }}</p>
+          <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'features_section']) }}" class="btn-demo" data-demo-placement="features">
+            <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('interactive_demo.cta') }}
+          </a>
         </div>
       </div>
     </section>
@@ -452,6 +454,12 @@
           </p>
         </div>
 
+        <div class="demo-cta" data-aos="fade-up">
+          <p>{{ __('interactive_demo.pricing_note') }}</p>
+          <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'pricing_page']) }}" class="btn-demo" data-demo-placement="pricing">
+            <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('interactive_demo.cta') }}
+          </a>        </div>
+
       </div>
 
     </section>
@@ -565,6 +573,41 @@
       </div>
     </section>
     <!-- /Pricing Comparison -->
+
+    <!-- Compare Gymivida (links to /compare) -->
+    <section id="compare-gymivida" class="home-compare section light-background">
+      <div class="container section-title" data-aos="fade-up">
+        <span class="subtitle">{{ __('compare.home_section.subtitle') }}</span>
+        <h2>{{ __('compare.home_section.title') }}</h2>
+        <p>{{ __('compare.home_section.text') }}</p>
+      </div>
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row g-4">
+          @foreach([
+              'compare_spreadsheets' => ['route' => 'compare.spreadsheets', 'icon' => 'bi-table'],
+              'compare_traditional' => ['route' => 'compare.traditional', 'icon' => 'bi-journal-text'],
+              'compare_competitors' => ['route' => 'compare.competitors', 'icon' => 'bi-ui-checks'],
+          ] as $key => $item)
+            <div class="col-md-4">
+              <a class="home-compare-card" href="{{ route($item['route'], ['locale' => $currentLocale]) }}">
+                <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
+                <h3>{{ __('compare.cards.'.$key.'.title') }}</h3>
+                <p>{{ __('compare.cards.'.$key.'.text') }}</p>
+                <span class="home-compare-more">{{ __('compare.see_comparison') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+              </a>
+            </div>
+          @endforeach
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="{{ route('compare.index', ['locale' => $currentLocale]) }}" class="home-compare-btn">
+            {{ __('compare.home_section.cta') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+    <!-- /Compare Gymivida -->
 
     <!-- System Section -->
     <section id="system" class="portfolio section">
@@ -749,6 +792,9 @@
             <h4>{{ __('system.see_in_action') }}</h4>
             <p>{{ __('system.see_in_action_description') }}</p>
             <div class="conclusion-actions">
+              <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'system_section']) }}" class="primary-action" data-demo-placement="system">
+                {{ __('interactive_demo.cta') }} <i class="bi bi-arrow-right"></i>
+              </a>
               <a href="#book-demo" class="primary-action">
                 {{ __('system.book_demo') }} <i class="bi bi-arrow-right"></i>
               </a>
@@ -1112,6 +1158,16 @@
                   <span class="error-text text-danger" id="message-error"></span>
                 </div>
 
+                @if(\App\Rules\Turnstile::enabled())
+                  <div class="form-group contact-turnstile">
+                    <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="{{ $currentLocale }}" data-theme="light" data-size="flexible" data-action="contact"></div>
+                    <span class="error-text text-danger" id="cf-turnstile-response-error"></span>
+                  </div>
+                  @push('scripts')
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                  @endpush
+                @endif
+
                 <button type="submit" class="submit-btn" id="submitBtn">
                   <span id="btnText">{{ __('contact.send_message_button') }}</span>
                   <i class="bi bi-arrow-right" id="btnIcon"></i>
@@ -1326,6 +1382,10 @@
                     toastr.error('An error occurred. Please try again later.', 'Error!');
                 })
                 .finally(() => {
+                    // Turnstile tokens are single use: get a fresh one for the next submit.
+                    if (window.turnstile && contactForm.querySelector('.cf-turnstile')) {
+                        try { window.turnstile.reset(contactForm.querySelector('.cf-turnstile')); } catch (e) {}
+                    }
                     // Re-enable submit button and restore original state
                     submitBtn.disabled = false;
                     btnText.textContent = '{{ __('contact.send_message_button') }}';

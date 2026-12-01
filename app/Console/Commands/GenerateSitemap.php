@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\ComparisonRow;
 use App\Models\Faq;
 use App\Models\Product;
 use App\Models\Service;
@@ -25,7 +26,12 @@ class GenerateSitemap extends Command
     private const PAGES = [
         'home' => ['priority' => 1.0, 'freq' => Url::CHANGE_FREQUENCY_WEEKLY, 'views' => ['index'], 'lang' => ['hero', 'about', 'services', 'why_us', 'pricing', 'system', 'demo', 'contact', 'faq'], 'content' => [Product::class, Service::class, Faq::class]],
         'register' => ['priority' => 0.9, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['registration/form'], 'lang' => ['registration'], 'content' => [Product::class]],
+        'demo' => ['priority' => 0.8, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['demo/show'], 'lang' => ['interactive_demo'], 'content' => []],
         'faq' => ['priority' => 0.7, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['faqs'], 'lang' => ['faq'], 'content' => [Faq::class, Product::class]],
+        'compare' => ['priority' => 0.7, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/index', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
+        'compare_spreadsheets' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/spreadsheets', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
+        'compare_traditional' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/traditional', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
+        'compare_competitors' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/competitors', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
         'privacy' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['privacy'], 'lang' => ['privacy'], 'content' => []],
         'terms' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['terms'], 'lang' => ['terms'], 'content' => []],
     ];

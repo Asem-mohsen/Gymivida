@@ -5,6 +5,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\AppLocale;
+use App\Rules\Turnstile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,7 +34,9 @@ class StoreContactUsRequest extends FormRequest
             'subject' => ['nullable', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:5000'],
             'locale' => ['nullable', 'string', Rule::in(AppLocale::values())],
-        ];
+        ] + (Turnstile::enabled() ? [
+            'cf-turnstile-response' => ['bail', 'required', new Turnstile($this->ip())],
+        ] : []);
     }
 
     public function messages(): array
@@ -47,6 +50,7 @@ class StoreContactUsRequest extends FormRequest
             'subject.max' => 'Subject cannot exceed 255 characters.',
             'message.required' => 'Please enter your message.',
             'message.max' => 'Message cannot exceed 5000 characters.',
+            'cf-turnstile-response.required' => __('contact.captcha_required'),
         ];
     }
 }

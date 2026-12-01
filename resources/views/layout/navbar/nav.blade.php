@@ -11,6 +11,7 @@
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#services">{{ __('nav.services') }}</a></li>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#pricing">{{ __('nav.pricing') }}</a></li>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#contact">{{ __('nav.contact') }}</a></li>
+          <li><a href="{{ route('compare.index', ['locale' => $currentLocale]) }}" @if(request()->routeIs('compare.*')) class="active" aria-current="page" @endif>{{ __('compare.nav') }}</a></li>
           <li><a href="{{ route('faqs', ['locale' => $currentLocale]) }}">{{ __('nav.faq') }}</a></li>
           <li class="nav-cta-item">
             <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}" class="nav-register-btn">{{ __('registration.nav_register') }}</a>

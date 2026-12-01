@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\CompareController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\RegistrationApiController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\SocialRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 // Redirect root to default locale
@@ -31,6 +34,20 @@ Route::prefix('api/v1/registration')
         Route::post('/submit', 'submit')->name('registration.api.submit');
     });
 
+// Social sign-up for the register form. OAuth runs on the gym platform (gymivida.com);
+// these routes only start it and redeem the single-use code it returns. No locale prefix,
+// so the platform's return_url allowlist needs a single entry.
+Route::post('/auth/social/{provider}', [SocialRegistrationController::class, 'redirect'])
+    ->where('provider', 'google|facebook')
+    ->middleware('throttle:10,1')
+    ->name('registration.social.redirect');
+Route::get('/auth/social/callback', [SocialRegistrationController::class, 'callback'])
+    ->middleware('throttle:20,1')
+    ->name('registration.social.callback');
+Route::post('/api/v1/registration/social/unlink', [SocialRegistrationController::class, 'unlink'])
+    ->middleware('throttle:20,1')
+    ->name('registration.api.social.unlink');
+
 // Localized routes
 Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -38,6 +55,19 @@ Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
     Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
     Route::get('/faq', [HomeController::class, 'faqs'])->name('faqs');
 
+    // Comparison pages (rows: Filament → Comparison Rows; copy: lang/*/compare.php)
+    Route::prefix('compare')->controller(CompareController::class)->group(function () {
+        Route::get('/', 'index')->name('compare.index');
+        Route::get('/gymivida-vs-spreadsheets', 'spreadsheets')->name('compare.spreadsheets');
+        Route::get('/gymivida-vs-traditional-gym-management', 'traditional')->name('compare.traditional');
+        Route::get('/gymivida-vs-competitors', 'competitors')->name('compare.competitors');
+    });
+
     Route::get('/register', [RegistrationController::class, 'show'])->name('registration.show');
     Route::get('/register/success', [RegistrationController::class, 'success'])->name('registration.success');
+
+    // "Try Interactive Demo". The platform's "Exit demo" / expired pages link to /{locale}/demo.
+    Route::get('/demo', [DemoController::class, 'show'])->name('demo.show');
+    Route::post('/demo', [DemoController::class, 'store'])->middleware('throttle:10,1')->name('demo.store');
+    Route::get('/demo/launch', [DemoController::class, 'launch'])->middleware('throttle:20,1')->name('demo.launch');
 });

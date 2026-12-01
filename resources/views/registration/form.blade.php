@@ -16,6 +16,20 @@
   if ($currentStep > 5) $currentStep = 5;
   $selectedProduct = collect($products)->firstWhere('id', $selectedPlanId);
   $trialDays = (int) (data_get($selectedProduct, 'trial_period_days') ?: collect($products)->max('trial_period_days') ?: 0);
+  $socialProviders = $socialProviders ?? [];
+  // Set by the gym platform once a Google/Facebook identity is attached to the draft.
+  $social = is_array($r['social_account'] ?? null) ? $r['social_account'] : null;
+  $socialLabel = match ($social['provider'] ?? null) {
+    'google' => 'Google',
+    'facebook' => 'Facebook',
+    default => __('registration.social_provider_generic'),
+  };
+  $socialEmailLocked = $social && ! empty($social['email_verified']) && ! empty($social['email']);
+  // A provider-verified email is the owner's email and can't be changed; an unverified one
+  // (Facebook can return one) only pre-fills the field.
+  $ownerEmail = $socialEmailLocked
+    ? $social['email']
+    : (($r['owner_email'] ?? '') !== '' ? $r['owner_email'] : ($social['email'] ?? ''));
 @endphp
 
 <div class="page-title">
@@ -31,6 +45,11 @@
     <h1>{{ __('registration.page_title') }}</h1>
     <p id="registration-subtitle">{{ __('registration.subtitle', ['days' => $trialDays > 0 ? $trialDays : 30]) }}</p>
     <x-registration-video variant="button" />
+    <div class="registration-demo-cta">
+      <a href="{{ route('demo.show', ['locale' => $locale, 'source' => 'register_page']) }}" class="btn-demo" data-demo-placement="register">
+        <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('interactive_demo.cta') }}
+      </a>
+    </div>
   </div>
 </div>
 
@@ -38,6 +57,11 @@
   <div class="container registration-shell">
     @if($bootstrapError)
       <div class="registration-alert" role="alert">{{ $bootstrapError }}</div>
+    @endif
+    @if($demoPrefilled ?? false)
+      <div class="registration-alert is-success" role="status">
+        <i class="bi bi-stars" aria-hidden="true"></i> {{ __('registration.demo_welcome') }}
+      </div>
     @endif
 
     <div class="registration-progress" role="navigation" aria-label="{{ __('registration.progress', ['current' => $currentStep, 'total' => 5]) }}">
@@ -57,12 +81,60 @@
       {{-- Step 1 --}}
       <fieldset class="registration-step" data-step="1" @if($currentStep !== 1) hidden @endif>
         <legend>{{ __('registration.step_owner') }}</legend>
+        @if($social)
+          <div class="social-linked" role="status">
+            <span class="social-linked-icon social-linked-icon--{{ $social['provider'] ?? 'generic' }}" aria-hidden="true">
+              @if(($social['provider'] ?? null) === 'google')
+                @include('registration.partials.google-logo')
+              @else
+                <i class="bi bi-facebook"></i>
+              @endif
+            </span>
+            <span class="social-linked-text">
+              <strong>
+                @if(! empty($social['email']))
+                  {{ __('registration.social_linked', ['provider' => $socialLabel, 'email' => $social['email']]) }}
+                @else
+                  {{ __('registration.social_linked_no_email', ['provider' => $socialLabel]) }}
+                @endif
+              </strong>
+              <small>{{ __('registration.social_dashboard_hint', ['provider' => $socialLabel]) }}</small>
+            </span>
+            <button type="button" class="social-unlink" id="btn-social-unlink">{{ __('registration.social_unlink') }}</button>
+          </div>
+        @elseif(count($socialProviders) > 0)
+          <div class="social-signup">
+            <div class="social-buttons">
+              @foreach($socialProviders as $provider)
+                <button type="submit" form="social-auth-form-{{ $provider }}" class="social-btn social-btn--{{ $provider }}" data-social-provider="{{ $provider }}">
+                  <span class="social-btn-icon" aria-hidden="true">
+                    @if($provider === 'google')
+                      @include('registration.partials.google-logo')
+                    @else
+                      <i class="bi bi-facebook"></i>
+                    @endif
+                  </span>
+                  <span class="social-btn-spinner" aria-hidden="true"></span>
+                  <span class="social-btn-label">{{ __('registration.continue_with_'.$provider) }}</span>
+                </button>
+              @endforeach
+            </div>
+            <p class="social-hint">{{ __('registration.social_hint') }}</p>
+            <div class="social-divider" role="separator"><span>{{ __('registration.social_divider') }}</span></div>
+          </div>
+        @endif
         <div class="field-grid">
           <label>{{ __('registration.owner_name') }} *
             <input type="text" name="owner_name" value="{{ $r['owner_name'] ?? '' }}" required maxlength="255">
           </label>
           <label>{{ __('registration.owner_email') }} *
-            <input type="email" name="owner_email" value="{{ $r['owner_email'] ?? '' }}" required>
+            <input type="email" name="owner_email" value="{{ $ownerEmail }}" required @if($socialEmailLocked) readonly aria-readonly="true" aria-describedby="owner-email-verified" class="is-verified" @endif>
+            @if($socialEmailLocked)
+              <small class="email-verified" id="owner-email-verified">
+                <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                {{ __('registration.social_email_verified', ['provider' => $socialLabel]) }}
+              </small>
+            @endif
           </label>
           <label>{{ __('registration.owner_phone') }} *
             <input type="tel" name="owner_phone" value="{{ $r['owner_phone'] ?? '' }}" required>
@@ -74,6 +146,7 @@
               <option value="female" @selected(($r['owner_gender'] ?? '') === 'female')>{{ __('registration.female') }}</option>
             </select>
           </label>
+          @unless($social)
           <label>{{ __('registration.password') }}{{ empty($r['has_password']) ? ' *' : '' }}
             <span class="password-field">
               <input type="password" name="owner_password" id="owner_password" autocomplete="new-password" minlength="8" @if(empty($r['has_password'])) required @endif>
@@ -95,6 +168,7 @@
               </button>
             </span>
           </label>
+          @endunless
         </div>
       </fieldset>
 
@@ -332,6 +406,19 @@
         <button type="button" class="btn-primary" id="btn-next">{{ $currentStep >= 5 ? __('registration.submit') : __('registration.next') }}</button>
       </div>
     </form>
+
+    @if(! $social)
+      @foreach($socialProviders as $provider)
+        {{-- Outside the main form so no other field (e.g. passwords) is posted with it. --}}
+        <form id="social-auth-form-{{ $provider }}" class="social-auth-form" method="POST" action="{{ route('registration.social.redirect', ['provider' => $provider]) }}" hidden>
+          @csrf
+          <input type="hidden" name="locale" value="{{ $locale }}">
+          <input type="hidden" name="external_plan_id" value="{{ $selectedPlanId ?? ($r['external_plan_id'] ?? '') }}">
+          <input type="hidden" name="plan_name" value="{{ $r['plan_name'] ?? '' }}">
+          <input type="hidden" name="billing_cycle" value="{{ $billingCycle }}">
+        </form>
+      @endforeach
+    @endif
   </div>
 </section>
 @endsection
@@ -342,12 +429,16 @@ window.GymRegistration = {
   locale: @json($locale),
   currentStep: {{ $currentStep }},
   hasGymLogo: @json(!empty($r['media']['gym_logo']['url'])),
+  // Google/Facebook sign-up result, shown as a toast on load.
+  socialError: @json(session('social_error')),
+  socialSuccess: @json(session('social_success')),
   routes: {
     start: @json(url('/api/v1/registration/start')),
     draft: @json(url('/api/v1/registration/draft')),
     step: @json(url('/api/v1/registration/step')),
     upload: @json(url('/api/v1/registration/upload')),
     submit: @json(url('/api/v1/registration/submit')),
+    socialUnlink: @json(route('registration.api.social.unlink')),
   },
   csrf: @json(csrf_token()),
   i18n: {
@@ -362,6 +453,8 @@ window.GymRegistration = {
     passwordMismatch: @json(__('registration.password_mismatch')),
     showPassword: @json(__('registration.show_password')),
     hidePassword: @json(__('registration.hide_password')),
+    socialRedirecting: @json(__('registration.social_redirecting')),
+    socialUnlinkFailed: @json(__('registration.social_unlink_failed')),
     mediaUploading: @json(__('registration.media_uploading')),
     mediaUploaded: @json(__('registration.media_uploaded')),
     gymLogoRequired: @json(__('registration.gym_logo_required')),
@@ -376,5 +469,10 @@ window.GymRegistration = {
   }
 };
 </script>
+@if($fromDemo ?? false)
+<script>
+  if (typeof window.gvTrack === 'function') window.gvTrack('registration_viewed_from_demo', { prefilled: @json($demoPrefilled ?? false) });
+</script>
+@endif
 <script src="{{ \App\Support\Asset::url('assets/js/registration.js') }}" defer></script>
 @endpush
