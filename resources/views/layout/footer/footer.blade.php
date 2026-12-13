@@ -17,7 +17,7 @@
       </div>
 
       <div class="col-lg-2 col-6 footer-links">
-        <h2 class="footer-heading">{{ __('common.footer_quick_links') }}</h2>
+        <p class="footer-heading">{{ __('common.footer_quick_links') }}</p>
         <ul>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}">{{ __('nav.home') }}</a></li>
           <li><a href="{{ route('registration.show', ['locale' => $currentLocale]) }}">{{ __('registration.page_title') }}</a></li>
@@ -29,7 +29,7 @@
       </div>
 
       <div class="col-lg-2 col-6 footer-links">
-        <h2 class="footer-heading">{{ __('common.footer_legal') }}</h2>
+        <p class="footer-heading">{{ __('common.footer_legal') }}</p>
         <ul>
           <li><a href="{{ route('legal.index', ['locale' => $currentLocale]) }}">{{ __('nav.legal') }}</a></li>
           <li><a href="{{ route('terms', ['locale' => $currentLocale]) }}">{{ __('nav.terms') }}</a></li>
@@ -43,7 +43,7 @@
       </div>
 
       <div class="col-lg-3 col-md-12 footer-contact text-center text-md-start">
-        <h2 class="footer-heading">{{ __('common.footer_contact_us') }}</h2>
+        <p class="footer-heading">{{ __('common.footer_contact_us') }}</p>
         <p>{{ __('common.footer_address_line1') }}</p>
         <p>{{ __('common.footer_address_line2') }}</p>
         <p class="mt-4"><strong>{{ __('common.footer_phone') }}:</strong> <span>{{ config('app.gymivida_phone') }}</span></p>

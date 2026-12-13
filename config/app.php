@@ -56,6 +56,8 @@ return [
     'affiliate_url' => env('AFFILIATE_URL', 'https://gymivida.com/{locale}/affiliate'),
     'gymivida_website' => env('GIMIVIDA_WEBSITE', 'https://gymivida.com'),
     'gymivida_phone' => env('GIMIVIDA_PHONE', '+201027885933'),
+    // WhatsApp number for the hero "Talk to us on WhatsApp" link (digits only, e.g. 201027885933); the link is hidden while empty
+    'gymivida_whatsapp' => env('GYMIVIDA_WHATSAPP'),
     'gymivida_email' => env('GIMIVIDA_EMAIL', 'info@gymivida.com'),
     // Company mailbox for legal notices and privacy requests (Pyraven Software Solutions)
     'pyraven_email' => env('PYRAVEN_EMAIL', 'info@pyraven.com'),

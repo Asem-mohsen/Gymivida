@@ -18,8 +18,8 @@ return [
     'register' => [
         'title' => 'Register Your Gym – :days-Day Free Trial | Gymivida',
         'title_no_trial' => 'Register Your Gym | Gymivida',
-        'description' => 'Register your gym on Gymivida in five simple steps and start a :days-day free trial of our gym management system. No upfront payment required.',
-        'description_no_trial' => 'Register your gym on Gymivida in five simple steps and start managing memberships, trainers and branches from one gym management system.',
+        'description' => 'Register your gym on Gymivida in three simple steps and start a :days-day free trial of our gym management system. No upfront payment required.',
+        'description_no_trial' => 'Register your gym on Gymivida in three simple steps and start managing memberships, trainers and branches from one gym management system.',
     ],
     'demo' => [
         'title' => 'Try the Gymivida Demo – Gym Software in 2 Minutes',

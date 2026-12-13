@@ -18,26 +18,23 @@
               <p>
                 {{ __('hero.subtitle') }}
               </p>
+              {{-- Demo leads: it needs no signup. Registration is the bigger ask, so it comes second. --}}
               <div class="hero-cta">
-                <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}" class="btn-primary">{{ __('registration.nav_register') }}</a>
-                <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'homepage_hero']) }}" class="btn-demo" data-demo-placement="hero">
-                  <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('interactive_demo.cta') }}
-                </a>
+                <div class="hero-cta-main">
+                  <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'homepage_hero']) }}" class="btn-primary" data-demo-placement="hero" aria-describedby="hero-cta-note">
+                    <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('hero.cta_demo') }}
+                  </a>
+                  <small id="hero-cta-note" class="hero-cta-note">{{ __('hero.cta_demo_note') }}</small>
+                </div>
+                <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}" class="btn-demo">{{ __('hero.cta_trial') }}</a>
               </div>
-              <!-- <div class="hero-stats" data-aos="fade-up" data-aos-delay="500">
-                <div class="stat-item">
-                  <div class="stat-number">100+</div>
-                  <div class="stat-label">{{ __('hero.stats_gyms') }}</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">500+</div>
-                  <div class="stat-label">{{ __('hero.stats_users') }}</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">200+</div>
-                  <div class="stat-label">{{ __('hero.stats_services') }}</div>
-                </div>
-              </div> -->
+              @if($whatsapp = preg_replace('/\D/', '', (string) config('app.gymivida_whatsapp')))
+                <p class="hero-cta-alt">
+                  <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ __('hero.cta_whatsapp') }}
+                  </a>
+                </p>
+              @endif
             </div>
           </div>
 
@@ -47,15 +44,6 @@
                 <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-2-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-2-800.webp') }} 800w, {{ asset('assets/img/about/gymivida-about-2.webp') }} 1024w" sizes="(min-width: 992px) 50vw, 100vw">
                 <img src="{{ asset('assets/img/about/gymivida-about-2.png') }}" alt="{{ __('common.brand_name') }} – {{ __('hero.title') }}" class="img-fluid" width="1024" height="1024" fetchpriority="high" loading="eager">
               </picture>
-              <div class="floating-card" data-aos="zoom-in" data-aos-delay="600">
-                <div class="card-icon">
-                  <i class="bi bi-graph-up-arrow"></i>
-                </div>
-                <div class="card-content">
-                  <p class="card-title">{{ __('hero.covered_cities') }}</p>
-                  <div class="growth-percentage">+20</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -93,24 +81,9 @@
               <p>
                 {{ __('about.paragraph2') }}
               </p>
-              {{-- TODO: Add stats --}}
-              {{-- <div class="stats-row">
-                <div class="stat-item">
-                  <div class="stat-number purecounter" data-purecounter-start="0" data-purecounter-end="15" data-purecounter-duration="1"></div>
-                  <div class="stat-label">{{ __('about.years_experience') }}</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number purecounter" data-purecounter-start="0" data-purecounter-end="850" data-purecounter-duration="1"></div>
-                  <div class="stat-label">{{ __('about.projects_completed') }}</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number purecounter" data-purecounter-start="0" data-purecounter-end="240" data-purecounter-duration="1"></div>
-                  <div class="stat-label">{{ __('about.happy_clients') }}</div>
-                </div>
-              </div> --}}
 
               <div class="cta-section">
-                <a href="#contact" class="btn-outline">{{ __('about.meet_team') }}</a>
+                <a href="#contact" class="btn-outline">{{ __('about.contact_us') }}</a>
               </div>
             </div>
           </div>
@@ -121,17 +94,6 @@
                 <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-women-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-women.webp') }} 1024w" sizes="(min-width: 992px) 50vw, 100vw">
                 <img src="{{ asset('assets/img/about/gymivida-about-women.png') }}" alt="{{ __('about.heading') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
               </picture>
-              <div class="floating-card" data-aos="zoom-in" data-aos-delay="500">
-                <div class="card-content">
-                  <div class="icon">
-                    <i class="bi bi-award"></i>
-                  </div>
-                  <div class="text">
-                    <p class="card-title">{{ __('about.award_winning') }}</p>
-                    <p>{{ __('about.award_description') }}</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -374,16 +336,21 @@
 
                 <div class="pricing-price">
                   <div class="price-wrapper">
-                    <span class="currency">{{ $product->currency }}</span>
+                    @unless(\App\Support\Money::labelAfter())
+                      <span class="currency">{{ \App\Support\Money::label($product->currency) }}</span>
+                    @endunless
                     <span class="amount monthly-price">{{ number_format($product->monthly_price, 0) }}</span>
                     <span class="amount yearly-price" style="display: none;">{{ number_format($product->yearly_price / 12, 0) }}</span>
+                    @if(\App\Support\Money::labelAfter())
+                      <span class="currency currency--after">{{ \App\Support\Money::label($product->currency) }}</span>
+                    @endif
                     <span class="period">
                       <span class="monthly-period">{{ __('pricing.month') }}</span>
                       <span class="yearly-period" style="display: none;">{{ __('pricing.month') }}</span>
                     </span>
                   </div>
                   <div class="yearly-total" style="display: none;">
-                    {{ __('pricing.billed_annually', ['amount' => $product->currency . number_format($product->yearly_price, 0)]) }}
+                    {{ __('pricing.billed_annually', ['amount' => \App\Support\Money::format($product->yearly_price, $product->currency)]) }}
                   </div>
                   @if($product->trial_period_days > 0)
                     <div class="trial-period">
@@ -1084,7 +1051,7 @@
                 </div>
                 <div class="detail-content">
                   <span class="detail-label">{{ __('contact.visit_us') }}</span>
-                  <span class="detail-value">Gymivida HQ<br>New Cairo, Egypt</span>
+                  <span class="detail-value">{{ __('common.footer_address_line1') }}<br>{{ __('common.footer_address_line2') }}</span>
                 </div>
               </div>
 

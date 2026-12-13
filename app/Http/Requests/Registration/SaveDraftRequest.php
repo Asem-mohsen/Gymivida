@@ -19,7 +19,7 @@ class SaveDraftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_step' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'current_step' => ['nullable', 'integer', 'min:1', 'max:3'],
             'owner_name' => ['nullable', 'string', 'max:255'],
             'owner_email' => ['nullable', 'email', 'max:255'],
             'owner_phone' => ['nullable', 'string', 'max:50'],

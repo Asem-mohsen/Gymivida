@@ -551,6 +551,14 @@ h6 {
   padding-bottom: 12px;
 }
 
+/* Footer labels are plain <p> (not headings, to keep the page outline clean): keep the heading look */
+.footer .footer-heading {
+  color: var(--heading-color);
+  font-family: var(--heading-font);
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+
 .footer .footer-links {
   margin-bottom: 30px;
 }
@@ -4811,6 +4819,13 @@ section,
   margin-right: 5px;
 }
 
+/* Arabic: "جنيه" follows the number */
+.pricing-price .currency.currency--after {
+  margin-right: 0;
+  margin-inline-start: 8px;
+  font-size: 22px;
+}
+
 .pricing-price .amount {
   font-size: 56px;
   font-weight: 700;
@@ -6210,4 +6225,53 @@ section,
 
 .form-privacy-notice a {
   text-decoration: underline;
+}
+
+/* Hero CTAs: demo first with its micro-copy, trial second, WhatsApp as a text link */
+.hero .hero-cta {
+  align-items: flex-start;
+}
+
+.hero .hero-cta:has(+ .hero-cta-alt) {
+  margin-bottom: 1.25rem;
+}
+
+.hero .hero-cta .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero .hero-cta-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hero .hero-cta-note {
+  font-size: 13px;
+  color: #6b6b6b;
+}
+
+.hero .hero-cta-alt {
+  margin: 0 0 3rem;
+}
+
+.hero .hero-cta-alt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  color: var(--heading-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero .hero-cta-alt a:hover {
+  color: var(--accent-color);
+}
+
+.hero .hero-cta-alt i {
+  color: #25d366;
+  font-size: 1.1rem;
 }

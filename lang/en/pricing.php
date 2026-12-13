@@ -8,6 +8,8 @@ return [
     'yearly' => 'Yearly',
     'save' => 'Save',
     'most_popular' => 'Most Popular',
+    // Currency as shown in body copy (structured data keeps the ISO code)
+    'currency_labels' => ['EGP' => 'EGP'],
     'month' => '/month',
     'billed_annually' => 'Billed :amount annually',
     'days_free_trial' => ':days days free trial',

@@ -8,6 +8,8 @@ return [
     'yearly' => 'سنوي',
     'save' => 'وفر',
     'most_popular' => 'الأكثر شعبية',
+    // Currency as shown in body copy (structured data keeps the ISO code)
+    'currency_labels' => ['EGP' => 'جنيه'],
     'month' => '/شهر',
     'billed_annually' => 'الفوترة :amount سنويًا',
     'days_free_trial' => ':days يوم تجربة مجانية',

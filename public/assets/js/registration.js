@@ -6,9 +6,10 @@
   const btnPrev = document.getElementById('btn-prev');
   const btnNext = document.getElementById('btn-next');
   const btnDraft = document.getElementById('btn-draft');
-  let currentStep = cfg.currentStep || 1;
+  // Owner / Gym (incl. media and social links) / More details. Every image is optional.
+  const totalSteps = cfg.totalSteps || 3;
+  let currentStep = Math.min(Math.max(cfg.currentStep || 1, 1), totalSteps);
   let busy = false;
-  let hasGymLogo = !!cfg.hasGymLogo;
   let submitting = false;
 
   function toastSuccess(message) {
@@ -115,6 +116,9 @@
         renderStep();
       }
     }
+    // Errors on the secondary images sit inside the collapsed "More images" toggle.
+    const details = input.closest('details');
+    if (details) details.open = true;
     input.focus({ preventScroll: false });
     input.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -164,6 +168,10 @@
       data.external_plan_id = document.getElementById('external_plan_id').value;
       data.plan_name = document.getElementById('plan_name').value;
       data.billing_cycle = document.getElementById('billing_cycle').value;
+      // Slug is hidden; derive it when the name was prefilled (no input event fired).
+      if (!data.slug) {
+        data.slug = slugify(document.getElementById('gym_name_en')?.value);
+      }
     }
 
     return data;
@@ -261,11 +269,14 @@
         showLocalFieldError(planInput, cfg.i18n.selectPlanRequired || 'Please select a plan.');
         return false;
       }
-    }
-    if (step === 3 && !hasGymLogo) {
-      const logoInput = document.getElementById('media-input-gym_logo');
-      showLocalFieldError(logoInput, cfg.i18n.gymLogoRequired || 'Please upload the gym logo.');
-      return false;
+      // Social links are optional, but must be a full URL when filled.
+      for (const el of root.querySelectorAll('input[type="url"]')) {
+        el.value = el.value.trim();
+        if (el.value && !el.checkValidity()) {
+          showLocalFieldError(el, cfg.i18n.invalidUrl || 'Please enter a full link, starting with https://');
+          return false;
+        }
+      }
     }
     return true;
   }
@@ -281,7 +292,7 @@
       btn.disabled = n > currentStep;
     });
     btnPrev.hidden = currentStep <= 1;
-    btnNext.textContent = currentStep >= 5 ? cfg.i18n.submit : cfg.i18n.next;
+    btnNext.textContent = currentStep >= totalSteps ? cfg.i18n.submit : cfg.i18n.next;
   }
 
   function updatePlanPrices() {
@@ -290,7 +301,10 @@
       const priceEl = input.closest('.plan-card').querySelector('.plan-price');
       if (!priceEl) return;
       const amount = billing === 'yearly' ? input.dataset.yearly : input.dataset.monthly;
-      priceEl.textContent = (input.dataset.currency || 'EGP') + Number(amount).toLocaleString();
+      // Same format as App\Support\Money::format(): "1,500 جنيه" on Arabic pages, "EGP 1,500" otherwise
+      const label = input.dataset.currencyLabel || input.dataset.currency || 'EGP';
+      const number = Number(amount).toLocaleString('en-US', { maximumFractionDigits: 0 });
+      priceEl.textContent = document.documentElement.lang === 'ar' ? `${number} ${label}` : `${label} ${number}`;
     });
   }
 
@@ -349,19 +363,22 @@
     try {
       await ensureDraft();
 
-      if (currentStep < 5) {
+      if (currentStep < totalSteps) {
         const payload = serializeStep(currentStep);
         const { response, json } = await api(cfg.routes.step, { method: 'POST', body: payload });
         if (!response.ok || !json.success) {
           handleApiFailure(json);
           return;
         }
-        currentStep = Math.min(5, (json.next_step || currentStep + 1));
+        // Step 2 returns next_step = 3; older drafts can't push it past the last step.
+        const nextStep = Number(json.next_step || (json.data && json.data.next_step)) || currentStep + 1;
+        currentStep = Math.min(totalSteps, Math.max(nextStep, currentStep + 1));
         renderStep();
       } else {
         submitting = true;
         btnNext.textContent = cfg.i18n.submitting;
-        const payload = serializeStep(5);
+        // Final step: one submit call with the "More details" fields, no submit-step.
+        const payload = serializeStep(totalSteps);
         payload.confirm = 1;
         delete payload.step;
         const { response, json } = await api(cfg.routes.submit, { method: 'POST', body: payload });
@@ -461,7 +478,6 @@
         setMediaStatus(type, '', false);
         return;
       }
-      if (type === 'gym_logo') hasGymLogo = true;
       const url = json.url
         || (json.data && json.data.media && json.data.media[type] && json.data.media[type].url)
         || URL.createObjectURL(file);
