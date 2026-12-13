@@ -10,6 +10,7 @@ use App\Http\Requests\Registration\SubmitStepRequest;
 use App\Http\Requests\Registration\UploadMediaRequest;
 use App\Services\GymRegistrationService;
 use App\Services\RegistrationErrorLocalizer;
+use App\Support\Marketing\AnalyticsEvents;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -118,6 +119,8 @@ class RegistrationApiController extends Controller
 
             if ($successRedirect) {
                 $payload['redirect'] = route('registration.success', ['locale' => app()->getLocale()]);
+                // event_id for the Meta Pixel "CompleteRegistration" (de-duplication).
+                $payload['analytics'] = ['events' => AnalyticsEvents::fromResponse($result)];
             }
 
             return response()->json($payload);

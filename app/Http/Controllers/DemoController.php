@@ -95,6 +95,9 @@ class DemoController extends Controller
         return response()->json([
             'success' => true,
             'redirect' => route('demo.launch', ['locale' => $locale]),
+            // event_id for the Meta Pixel "Lead" (de-duplication). GA4 gets demo_started
+            // from gymivida.com's server, never from the browser.
+            'analytics' => ['events' => $result['analytics_events'] ?? []],
         ])->header('Cache-Control', 'no-store');
     }
 

@@ -5,15 +5,23 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OutboundController;
 use App\Http\Controllers\RegistrationApiController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SocialRegistrationController;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root to default locale
-Route::get('/', function () {
-    return redirect('/' . config('app.fallback_locale', 'en'), 301);
+// Redirect root to default locale, keeping the query string (UTMs / click IDs for GA4).
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    $query = (string) $request->server('QUERY_STRING');
+
+    return redirect('/' . config('app.fallback_locale', 'en') . ($query ? '?' . $query : ''), 301);
 });
+
+// Links to gymivida.com: adds this visitor's signed touches (?gv_at=) at click time.
+Route::get('/out/gymivida', [OutboundController::class, 'gymivida'])
+    ->middleware('throttle:60,1')
+    ->name('out.gymivida');
 
 // Locale switcher route
 Route::post('/locale/switch', [LocaleController::class, 'switch'])->name('locale.switch');

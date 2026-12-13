@@ -9,6 +9,25 @@ How to change a legal document:
 4. Add an entry below, run `php artisan test` and `php artisan sitemap:generate`.
 5. For a material change to the Terms, email existing gym owners at least 14 days before it applies (Terms §17).
 
+## 2026-12-13: Privacy Policy v2.1, Cookie Policy v1.1 (DRAFT: pending legal review, staging only)
+
+Branch `attribution-consent-ga4`. Must be reviewed before it reaches production; set the effective date in both languages when it is published. Previous text: [archive/2026-12-02/](archive/2026-12-02/).
+
+**Why:** marketing attribution and ad measurement. The cookie banner now offers Essential only / Analytics / Analytics + marketing (was Essential only / Accept analytics), and the site no longer says it has no advertising cookies.
+
+**Cookie Policy v1.1:**
+- `gv_consent` now stores analytics and marketing choices, 12 months (was 6 months).
+- New `gv_attr` (first-party, 90 days): the campaign / website that first and last brought the visitor here; ad click IDs only with marketing consent. Classified as "Site measurement": reviewer to confirm that classification.
+- New property cookie `_ga_X1VS4J5MM1`; `_ga_PFHL9QBPBY` stays listed until the old GA4 property is removed (30-day overlap).
+- Marketing cookies listed: `_gcl_au` (Google Ads) and `_fbp` / `_fbc` (Meta; the Meta Pixel is built but switched off until this policy is approved).
+- New paragraph: links to gymivida.com carry the campaign information and, with analytics consent, a GA identifier (cross-domain measurement).
+
+**Privacy Policy v2.1:**
+- Legal basis table: new row for measuring ads and campaigns (consent for marketing cookies and click IDs; legitimate interest for campaign tags).
+- "We do not use it for advertising" replaced with: ads are measured with consent; names, emails and phone numbers are never sent to advertising platforms.
+- Service providers: Google Ads measurement, and Meta ad measurement with consent.
+- Section 9 (Cookies) describes the attribution cookie and the marketing category.
+
 ## 2026-12-02: v2.0 (Terms, Privacy), v1.0 (Cookie Policy, Data Processing Agreement, Data Retention, Deletion and Export Policy)
 
 Applied to the live site on 2026-12-02 at the owner's request. Previous text: [archive/2025-11-24/](archive/2025-11-24/).

@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\LocaleMiddleware::class,
+            \App\Http\Middleware\CaptureAttribution::class,
+        ], replace: [
+            // Leaves browser-written cookies (gv_consent, _ga*, _fbp, _fbc) and gv_attr readable.
+            \Illuminate\Cookie\Middleware\EncryptCookies::class => \App\Http\Middleware\EncryptCookies::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

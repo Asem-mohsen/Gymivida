@@ -16,5 +16,6 @@ Disallow: /_ignition
 Disallow: /api/
 Disallow: /locale/
 Disallow: /up
+Disallow: /out/
 
 Sitemap: https://gymivida.pyraven.com/sitemap.xml

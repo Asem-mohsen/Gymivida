@@ -1,4 +1,4 @@
-This policy takes effect on **2 December 2026** and replaces the version of 24 November 2025.
+This policy takes effect on **13 December 2026** and replaces the version of 2 December 2026.
 
 ## 1. Who we are {#who-we-are}
 
@@ -43,19 +43,20 @@ If you are a member of a gym that uses Gymivida and want to see, correct or dele
 | Service emails: registration links, receipts, security and service notices | Contract |
 | Security, fraud and abuse prevention, including bot checks on forms | Legitimate interest; legal obligation |
 | Website analytics | Your consent |
+| Measuring which of our ads and campaigns bring visitors and sign-ups | Your consent for marketing cookies and ad click identifiers; our legitimate interest for campaign tags in links, which do not identify you |
 | Marketing emails, if you opt in | Your consent, which you can withdraw at any time |
 | Improving the product using aggregated data that does not identify anyone | Legitimate interest |
 | Complying with the law and responding to lawful requests | Legal obligation |
 
 Sensitive data, such as health information or data about children, is processed only on the instructions of the gym that collected it. The gym is responsible for obtaining explicit consent where the law requires it.
 
-We do not sell personal data, and we do not use it for advertising.
+We do not sell personal data. With your consent, we measure which of our ads bring visitors to us. We never send your name, email address or phone number to advertising platforms.
 
 ## 6. Who we share it with {#sharing}
 
 We share personal data only when needed:
 
-- **Service providers** that process data for us: Paymob (payments), Google (Analytics and Google sign-in), Meta (Facebook sign-in), Cloudflare (Turnstile bot protection on our forms), Hostinger (email delivery), our server hosting provider, and the AI service provider used for the Enterprise AI Assistant. The current list is in our [Data Processing Agreement]({route:legal.data_processing}#subprocessors).
+- **Service providers** that process data for us: Paymob (payments), Google (Analytics, Google Ads measurement and Google sign-in), Meta (Facebook sign-in, and ad measurement if you accept marketing cookies), Cloudflare (Turnstile bot protection on our forms), Hostinger (email delivery), our server hosting provider, and the AI service provider used for the Enterprise AI Assistant. The current list is in our [Data Processing Agreement]({route:legal.data_processing}#subprocessors).
 - **Gyms**, when a member buys from or books with that gym through Gymivida.
 - **Authorities**, where the law requires it.
 - **A buyer or successor** of our business, bound by confidentiality, if the business is sold or reorganised.
@@ -70,7 +71,7 @@ We keep personal data only as long as needed for the purposes above or as the la
 
 ## 9. Cookies {#cookies}
 
-This website uses essential cookies to work. Google Analytics cookies are used only if you accept them in the cookie banner. You can change your choice at any time with "Cookie settings" in the footer. Details are in our [Cookie Policy]({route:legal.cookies}).
+This website uses essential cookies to work, and a first-party cookie that remembers which campaign brought you here (it holds no name, email address or phone number). Analytics cookies (Google Analytics) and marketing cookies (Google Ads and Meta, to measure our own ads) are used only if you accept them in the cookie banner. You can change your choice at any time with "Cookie settings" in the footer. Details are in our [Cookie Policy]({route:legal.cookies}).
 
 ## 10. Your rights {#your-rights}
 

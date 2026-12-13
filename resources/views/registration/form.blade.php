@@ -147,6 +147,23 @@
               <option value="female" @selected(($r['owner_gender'] ?? '') === 'female')>{{ __('registration.female') }}</option>
             </select>
           </label>
+          @if(!empty($heardAbout))
+            @php
+              $heardAboutValue = $r['heard_about'] ?? '';
+              $heardAboutDetails = collect($heardAbout['options'])->where('has_details', true)->pluck('value')->all();
+            @endphp
+            <label>{{ $heardAbout['question'][$locale] ?? $heardAbout['question']['en'] }} <small class="field-optional">({{ __('registration.optional') }})</small>
+              <select name="heard_about" id="heard_about" data-details-values='@json($heardAboutDetails)'>
+                <option value="">—</option>
+                @foreach($heardAbout['options'] as $option)
+                  <option value="{{ $option['value'] }}" @selected($heardAboutValue === $option['value'])>{{ $option['label'][$locale] ?? $option['label']['en'] }}</option>
+                @endforeach
+              </select>
+            </label>
+            <label id="heard_about_other_field" @unless(in_array($heardAboutValue, $heardAboutDetails, true)) hidden @endunless>{{ $heardAbout['other_label'][$locale] ?? $heardAbout['other_label']['en'] }}
+              <input type="text" name="heard_about_other" id="heard_about_other" maxlength="{{ $heardAbout['other_max_length'] }}" value="{{ $r['heard_about_other'] ?? '' }}" @unless(in_array($heardAboutValue, $heardAboutDetails, true)) disabled @endunless>
+            </label>
+          @endif
           @unless($social)
           <label>{{ __('registration.password') }}{{ empty($r['has_password']) ? ' *' : '' }}
             <span class="password-field">

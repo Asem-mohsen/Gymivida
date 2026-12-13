@@ -21,8 +21,8 @@ class LegalDocuments
     /** slug => metadata. Order is the order shown in the legal index and footer. */
     public const DOCUMENTS = [
         'terms' => ['route' => 'terms', 'version' => '2.0', 'updated' => '2026-12-02', 'icon' => 'bi-file-earmark-text'],
-        'privacy' => ['route' => 'privacy', 'version' => '2.0', 'updated' => '2026-12-02', 'icon' => 'bi-shield-lock'],
-        'cookies' => ['route' => 'legal.cookies', 'version' => '1.0', 'updated' => '2026-12-02', 'icon' => 'bi-cookie'],
+        'privacy' => ['route' => 'privacy', 'version' => '2.1', 'updated' => '2026-12-13', 'icon' => 'bi-shield-lock'],
+        'cookies' => ['route' => 'legal.cookies', 'version' => '1.1', 'updated' => '2026-12-13', 'icon' => 'bi-cookie'],
         'data-processing' => ['route' => 'legal.data_processing', 'version' => '1.0', 'updated' => '2026-12-02', 'icon' => 'bi-diagram-3'],
         'data-retention' => ['route' => 'legal.data_retention', 'version' => '1.0', 'updated' => '2026-12-02', 'icon' => 'bi-archive'],
     ];

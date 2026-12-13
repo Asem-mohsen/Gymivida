@@ -147,7 +147,8 @@
     if (!root) return data;
 
     root.querySelectorAll('input, select, textarea').forEach((el) => {
-      if (!el.name || el.name === 'plan_radio' || el.name === 'confirm') return;
+      // Disabled = not applicable (e.g. "Other" text while another heard_about option is chosen).
+      if (!el.name || el.name === 'plan_radio' || el.name === 'confirm' || el.disabled) return;
       if (el.type === 'checkbox') {
         if (!el.checked) return;
         if (!data[el.name]) data[el.name] = [];
@@ -387,9 +388,15 @@
           submitting = false;
           return;
         }
-        // GA4 conversion (gtag sends with keepalive/beacon, so it survives the redirect)
+        // GA4 conversion (gtag sends with keepalive/beacon, so it survives the redirect).
+        // gym_registration_submitted itself is sent to GA4 by gymivida.com's server.
         if (typeof window.gvTrack === 'function') {
           window.gvTrack('registration_submit', { plan: (document.getElementById('plan_name') || {}).value || undefined });
+        }
+        // Meta Pixel (only if enabled and the visitor chose marketing cookies), de-duplicated
+        // with gymivida.com's server event through the API's event_id.
+        if (typeof window.gvMetaTrack === 'function') {
+          window.gvMetaTrack('CompleteRegistration', json.analytics && json.analytics.events, 'gym_registration_submitted');
         }
         window.location.href = json.redirect || ('/' + cfg.locale + '/register/success');
         return;
@@ -402,6 +409,22 @@
       btnNext.disabled = false;
       if (!submitting) renderStep();
     }
+  }
+
+  // "How did you hear about Gymivida?": the text box only for options with details ("Other").
+  const heardAbout = document.getElementById('heard_about');
+  const heardAboutOther = document.getElementById('heard_about_other');
+  const heardAboutOtherField = document.getElementById('heard_about_other_field');
+  if (heardAbout && heardAboutOther && heardAboutOtherField) {
+    let detailValues = [];
+    try { detailValues = JSON.parse(heardAbout.dataset.detailsValues || '[]'); } catch (e) { detailValues = []; }
+    const syncHeardAbout = () => {
+      const needsDetails = detailValues.indexOf(heardAbout.value) !== -1;
+      heardAboutOtherField.hidden = !needsDetails;
+      heardAboutOther.disabled = !needsDetails;
+    };
+    heardAbout.addEventListener('change', syncHeardAbout);
+    syncHeardAbout();
   }
 
   form.querySelector('#gym_name_en')?.addEventListener('input', function () {

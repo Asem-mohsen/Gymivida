@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Services\GymPlatform\DemoSessionClient;
+use App\Services\Marketing\AttributionPayload;
+use App\Support\Marketing\AnalyticsEvents;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -31,7 +33,10 @@ class DemoService
     /** Same person-name rule as registration step 1 on the platform. */
     public const NAME_PATTERN = "/^[\\p{L}\\p{M}\\s\\-'.]+$/u";
 
-    public function __construct(protected DemoSessionClient $client) {}
+    public function __construct(
+        protected DemoSessionClient $client,
+        protected AttributionPayload $attribution,
+    ) {}
 
     /**
      * @return array{countries: list<array{code: string, name: array<string,string>, currency: ?string}>, trial_days: int, session_hours: int}|null
@@ -67,7 +72,7 @@ class DemoService
      * Create a demo session on the platform.
      *
      * @param  array{gym_name: string, visitor_name: string, country: string}  $input
-     * @return array{ok: true, launch_url: string}|array{ok: false, error: string, fields?: list<string>}
+     * @return array{ok: true, launch_url: string, analytics_events: list<array{name: string, event_id: string}>}|array{ok: false, error: string, fields?: list<string>}
      *         error: validation | rate_limited | unavailable | failed
      */
     public function launch(array $input, string $locale, string $visitorIp, ?string $source): array
@@ -80,6 +85,8 @@ class DemoService
             'source' => $source,
             'visitor_ip' => $visitorIp,
         ], fn ($value) => $value !== null && $value !== '');
+        // Optional: "attribution" (gv_attr touches + GA / Meta browser IDs) and "consent".
+        $payload += $this->attribution->forApi();
 
         try {
             $result = $this->client->create($payload);
@@ -95,7 +102,7 @@ class DemoService
         if ($result['ok']) {
             $url = $result['data']['launch_url'] ?? null;
             if ($this->isPlatformUrl($url)) {
-                return ['ok' => true, 'launch_url' => $url];
+                return ['ok' => true, 'launch_url' => $url, 'analytics_events' => AnalyticsEvents::fromResponse($result)];
             }
 
             Log::error('Demo session response had no usable launch_url', ['status' => $status]);

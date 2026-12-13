@@ -41,9 +41,9 @@
             <div class="legal-member-note">
               <p>{{ __('legal.member_notice') }}</p>
               <p>
-                <a href="{{ rtrim(config('app.gymivida_website'), '/') }}/terms" target="_blank" rel="noopener">{{ __('legal.member_terms') }}</a>
+                <a href="{{ \App\Support\Marketing\OutboundLink::url('/terms') }}" data-gv-out target="_blank" rel="noopener">{{ __('legal.member_terms') }}</a>
                 ·
-                <a href="{{ rtrim(config('app.gymivida_website'), '/') }}/privacy-policy" target="_blank" rel="noopener">{{ __('legal.member_privacy') }}</a>
+                <a href="{{ \App\Support\Marketing\OutboundLink::url('/privacy-policy') }}" data-gv-out target="_blank" rel="noopener">{{ __('legal.member_privacy') }}</a>
               </p>
             </div>
 

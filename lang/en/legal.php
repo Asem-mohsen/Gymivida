@@ -44,8 +44,9 @@ return [
 
     'cookie_banner' => [
         'title' => 'Cookies on Gymivida',
-        'text' => 'We use essential cookies to make this site work. With your permission we also use Google Analytics cookies to understand how the site is used.',
-        'accept' => 'Accept analytics',
+        'text' => 'We use essential cookies to make this site work. With your permission we also use analytics cookies (Google Analytics) to see how the site is used, and marketing cookies to measure which of our ads bring visitors to us.',
+        'accept_analytics' => 'Analytics',
+        'accept_all' => 'Analytics + marketing',
         'reject' => 'Essential only',
         'policy' => 'Cookie Policy',
         'settings' => 'Cookie settings',

@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Services\GymPlatform\GymRegistrationClient;
+use App\Services\Marketing\AttributionPayload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -20,6 +21,8 @@ class GymRegistrationService
         protected GymRegistrationClient $client,
         protected ProductService $productService,
         protected DemoService $demo,
+        protected AttributionPayload $attribution,
+        protected HeardAboutOptions $heardAbout,
     ) {}
 
     public function resolvePlanFromQuery(?string $planSlug, ?string $billing): array
@@ -69,7 +72,7 @@ class GymRegistrationService
             'source' => 'marketing_site',
             // Visitors coming back from the interactive demo: source=demo + demo_ref.
             ...$this->demo->registrationAttribution(),
-        ], fn ($value) => $value !== null && $value !== ''));
+        ], fn ($value) => $value !== null && $value !== '') + $this->attribution->forApi());
 
         if (! $result['ok'] || empty($result['data']['reference'])) {
             throw new RuntimeException($result['message'] ?? 'Unable to start registration.');
@@ -102,12 +105,33 @@ class GymRegistrationService
 
     public function saveDraft(array $payload): array
     {
-        return $this->client->saveDraft($this->requireToken(), $payload);
+        return $this->client->saveDraft($this->requireToken(), $this->withHeardAbout($payload) + $this->attribution->forApi());
     }
 
     public function submitStep(array $payload): array
     {
-        return $this->client->submitStep($this->requireToken(), $payload);
+        return $this->client->submitStep($this->requireToken(), $this->withHeardAbout($payload) + $this->attribution->forApi());
+    }
+
+    /**
+     * heard_about is optional; heard_about_other goes only with an option that has details
+     * ("other"), so switching from "Other" to "Instagram" doesn't send the old text.
+     */
+    protected function withHeardAbout(array $payload): array
+    {
+        $choice = $payload['heard_about'] ?? null;
+        if (! is_string($choice) || $choice === '') {
+            unset($payload['heard_about']);
+        }
+
+        $other = is_string($payload['heard_about_other'] ?? null) ? trim($payload['heard_about_other']) : '';
+        if ($other === '' || ! is_string($choice) || ! $this->heardAbout->hasDetails($choice)) {
+            unset($payload['heard_about_other']);
+        } else {
+            $payload['heard_about_other'] = $other;
+        }
+
+        return $payload;
     }
 
     public function uploadMedia(UploadedFile $file, string $type): array

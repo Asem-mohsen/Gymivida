@@ -397,7 +397,8 @@ class InteractiveDemoTest extends TestCase
             ->assertDontSee('Welcome back from the demo.')
             ->assertDontSee('registration_viewed_from_demo', false);
 
-        Http::assertNothingSent();
+        // The page still loads the registration form options; nothing about the demo.
+        Http::assertNotSent(fn (ClientRequest $r) => str_contains($r->url(), '/demo-sessions'));
     }
 
     public function test_normal_registration_draft_carries_no_demo_fields(): void

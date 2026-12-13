@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Registration;
 
+use App\Http\Requests\Registration\Concerns\HeardAboutRules;
 use App\Http\Requests\Registration\Concerns\LocalizesRegistrationAttributes;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,6 +32,7 @@ class SubmitStepRequest extends FormRequest
                 'owner_password' => ['nullable', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[0-9]/', 'confirmed'],
                 // Must be listed so validated() forwards it to Website B's confirmed rule.
                 'owner_password_confirmation' => ['nullable', 'string'],
+                ...HeardAboutRules::rules(),
             ],
             2 => [
                 'step' => ['required', 'integer', 'in:2'],

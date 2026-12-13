@@ -125,6 +125,11 @@
         var go = function () { window.location.assign(json.redirect); };
         var done = false;
         var once = function () { if (!done) { done = true; go(); } };
+        // Meta Pixel "Lead" (only if enabled and the visitor chose marketing cookies), with the
+        // API's event_id. demo_started goes to GA4 from gymivida.com's server, not from here.
+        if (typeof window.gvMetaTrack === 'function') {
+          window.gvMetaTrack('Lead', json.analytics && json.analytics.events, 'demo_started');
+        }
         // Give gtag a moment to send, but never hold the visitor up for long.
         track('demo_launched', { transport_type: 'beacon', event_callback: once });
         setTimeout(once, 400);

@@ -75,6 +75,34 @@ return [
             'client_ip_header' => env('DEMO_CLIENT_IP_HEADER'),
             'options_cache_seconds' => 3600,
         ],
+        // GET /api/v1/gym-registrations/options ("How did you hear about Gymivida?").
+        'registration_options_cache_seconds' => 3600,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Marketing attribution, consent, GA4 and Meta Pixel
+    |--------------------------------------------------------------------------
+    |
+    | gv_attr (first/last touch) is captured by App\Http\Middleware\CaptureAttribution and sent
+    | with the demo and registration API calls. Links to gymivida.com go through
+    | /out/gymivida, which signs the touches with attribution_link_secret (shared with
+    | gymivida.com, never sent to the browser).
+    |
+    */
+    'marketing' => [
+        // Same ID on both sites (on staging: the gymivida.com staging property) so the
+        // cross-domain linker joins the sessions.
+        'ga4_measurement_id' => env('GA4_MEASUREMENT_ID'),
+        // Old property, kept for a 30-day overlap. After ga4_legacy_until (Y-m-d, inclusive)
+        // it is no longer loaded and gets no events: then remove it from the env and this file.
+        'ga4_legacy_measurement_id' => env('GA4_LEGACY_MEASUREMENT_ID'),
+        'ga4_legacy_until' => env('GA4_LEGACY_UNTIL'),
+        'attribution_link_secret' => env('ATTRIBUTION_LINK_SECRET'),
+        // B2B dataset. Off until the consent policy is approved; even when on, it loads only
+        // after the visitor chooses "Analytics + marketing". No advanced matching.
+        'meta_pixel_enabled' => (bool) env('META_PIXEL_ENABLED', false),
+        'meta_pixel_id' => env('META_PIXEL_ID'),
     ],
 
 ];

@@ -765,7 +765,7 @@
               <a href="#book-demo" class="primary-action">
                 {{ __('system.book_demo') }} <i class="bi bi-arrow-right"></i>
               </a>
-              <a href="{{ config('app.gymivida_website') }}" class="secondary-action" target="_blank">
+              <a href="{{ \App\Support\Marketing\OutboundLink::url('/') }}" data-gv-out class="secondary-action" target="_blank">
                 {{ __('system.explore_website') }}
               </a>
             </div>
