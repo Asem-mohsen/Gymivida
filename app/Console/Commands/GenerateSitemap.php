@@ -32,8 +32,12 @@ class GenerateSitemap extends Command
         'compare_spreadsheets' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/spreadsheets', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
         'compare_traditional' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/traditional', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
         'compare_competitors' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/competitors', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
-        'privacy' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['privacy'], 'lang' => ['privacy'], 'content' => []],
-        'terms' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['terms'], 'lang' => ['terms'], 'content' => []],
+        'legal' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['legal/index'], 'lang' => ['legal'], 'content' => [], 'files' => ['legal/terms.{locale}.md', 'legal/privacy.{locale}.md', 'legal/cookies.{locale}.md', 'legal/data-processing.{locale}.md', 'legal/data-retention.{locale}.md']],
+        'terms' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['legal/show'], 'lang' => ['legal'], 'content' => [], 'files' => ['legal/terms.{locale}.md']],
+        'privacy' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['legal/show'], 'lang' => ['legal'], 'content' => [], 'files' => ['legal/privacy.{locale}.md']],
+        'cookies' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['legal/show'], 'lang' => ['legal'], 'content' => [], 'files' => ['legal/cookies.{locale}.md']],
+        'data_processing' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['legal/show'], 'lang' => ['legal'], 'content' => [], 'files' => ['legal/data-processing.{locale}.md']],
+        'data_retention' => ['priority' => 0.3, 'freq' => Url::CHANGE_FREQUENCY_YEARLY, 'views' => ['legal/show'], 'lang' => ['legal'], 'content' => [], 'files' => ['legal/data-retention.{locale}.md']],
     ];
 
     public function handle(Localization $localization): int
@@ -81,6 +85,10 @@ class GenerateSitemap extends Command
         }
         foreach ($config['lang'] as $file) {
             $files[] = lang_path("$locale/$file.php");
+        }
+        // Legal documents keep their text in resources/legal/*.{locale}.md
+        foreach ($config['files'] ?? [] as $file) {
+            $files[] = resource_path(str_replace('{locale}', $locale, $file));
         }
 
         $timestamps = array_map(fn (string $f) => is_file($f) ? filemtime($f) : 0, $files);

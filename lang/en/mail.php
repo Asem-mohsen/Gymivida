@@ -6,6 +6,7 @@ return [
     'brand' => 'Gymivida',
     'tagline' => 'Your Complete Gym Management Solution',
     'all_rights_reserved' => 'All rights reserved.',
+    'operator' => 'Gymivida is operated by Pyraven Software Solutions, Building 3B, Dr. Mahmoud Ibrahim Street, Nasr City, Cairo, Egypt.',
     'best_regards' => 'Best regards,',
     'team_signature' => 'The Gymivida Team',
     'system_signature' => 'Gymivida System',

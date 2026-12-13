@@ -87,16 +87,6 @@ class HomeController extends Controller
         return $validProducts > 0 ? round($totalDiscount / $validProducts) : 0;
     }
 
-    public function privacy()
-    {
-        return view('privacy');
-    }
-
-    public function terms()
-    {
-        return view('terms');
-    }
-
     public function faqs()
     {
         $locale = app()->getLocale();

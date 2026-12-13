@@ -12,7 +12,7 @@ class SeoTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private const INDEXABLE = ['', '/faq', '/register', '/privacy', '/terms', '/compare', '/compare/gymivida-vs-spreadsheets', '/compare/gymivida-vs-traditional-gym-management', '/compare/gymivida-vs-competitors'];
+    private const INDEXABLE = ['', '/faq', '/register', '/privacy', '/terms', '/legal', '/legal/cookies', '/legal/data-processing', '/legal/data-retention', '/compare', '/compare/gymivida-vs-spreadsheets', '/compare/gymivida-vs-traditional-gym-management', '/compare/gymivida-vs-competitors'];
 
     protected function setUp(): void
     {

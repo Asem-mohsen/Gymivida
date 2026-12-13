@@ -23,20 +23,22 @@
           <li><a href="{{ route('registration.show', ['locale' => $currentLocale]) }}">{{ __('registration.page_title') }}</a></li>
           <li><a href="{{ str_replace('{locale}', $currentLocale, config('app.affiliate_url')) }}" target="_blank" rel="noopener noreferrer">{{__('nav.affiliate')}}</a></li>
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#pricing">{{ __('nav.pricing') }}</a></li>
-          <li><a href="{{ route('terms', ['locale' => $currentLocale]) }}">{{ __('nav.terms') }}</a></li>
-          <li><a href="{{ route('privacy', ['locale' => $currentLocale]) }}">{{ __('nav.privacy') }}</a></li>
           <li><a href="{{ route('faqs', ['locale' => $currentLocale]) }}">{{ __('nav.faq') }}</a></li>
           <li><a href="{{ route('compare.index', ['locale' => $currentLocale]) }}">{{ __('compare.hub.title') }}</a></li>
-          <li><a href="{{ route('terms', ['locale' => $currentLocale]) }}#refund-policy">{{ __('nav.refund_policy') }}</a></li>
         </ul>
       </div>
 
       <div class="col-lg-2 col-6 footer-links">
-        <h2 class="footer-heading">{{ __('common.footer_services') }}</h2>
+        <h2 class="footer-heading">{{ __('common.footer_legal') }}</h2>
         <ul>
-          @foreach(($footerServices ?? collect())->take(7) as $service)
-            <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#services">{{ $service->getTranslation('title', app()->getLocale()) }}</a></li>
-          @endforeach
+          <li><a href="{{ route('legal.index', ['locale' => $currentLocale]) }}">{{ __('nav.legal') }}</a></li>
+          <li><a href="{{ route('terms', ['locale' => $currentLocale]) }}">{{ __('nav.terms') }}</a></li>
+          <li><a href="{{ route('terms', ['locale' => $currentLocale]) }}#refund-policy">{{ __('nav.refund_policy') }}</a></li>
+          <li><a href="{{ route('privacy', ['locale' => $currentLocale]) }}">{{ __('nav.privacy') }}</a></li>
+          <li><a href="{{ route('legal.cookies', ['locale' => $currentLocale]) }}">{{ __('nav.cookies') }}</a></li>
+          <li><a href="{{ route('legal.data_processing', ['locale' => $currentLocale]) }}">{{ __('legal.documents.data-processing.title') }}</a></li>
+          <li><a href="{{ route('legal.data_retention', ['locale' => $currentLocale]) }}">{{ __('legal.documents.data-retention.breadcrumb') }}</a></li>
+          <li><button type="button" class="footer-link-button" data-cookie-settings>{{ __('legal.cookie_banner.settings') }}</button></li>
         </ul>
       </div>
 
@@ -53,6 +55,7 @@
 
   <div class="container copyright text-center mt-4">
     <p>© <span>{{ __('common.footer_copyright') }}</span> <strong class="px-1 sitename">{{ config('app.name') }}</strong> <span>{{ __('common.footer_all_rights') }}</span></p>
+    <p class="small mb-0">{{ __('common.footer_operator') }}</p>
   </div>
 </footer>
 
@@ -78,4 +81,7 @@
 <script src="{{ \App\Support\Asset::url('assets/js/main.js') }}" defer></script>
 <script src="{{ \App\Support\Asset::url('assets/js/analytics-events.js') }}" defer></script>
 
+<script src="{{ \App\Support\Asset::url('assets/js/cookie-consent.js') }}" defer></script>
+
+@include('components.cookie-consent')
 @include('components.toastr')

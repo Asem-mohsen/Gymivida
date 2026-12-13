@@ -1175,6 +1175,7 @@
                     <span class="visually-hidden">Loading...</span>
                   </span>
                 </button>
+                <p class="form-privacy-notice">{!! __('legal.form_notice', ['privacy' => '<a href="'.e(route('privacy', ['locale' => $currentLocale])).'">'.e(__('legal.privacy_link')).'</a>']) !!}</p>
 
               </form>
 

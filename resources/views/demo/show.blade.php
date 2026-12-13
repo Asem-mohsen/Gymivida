@@ -110,6 +110,7 @@
             </button>
 
             <p class="demo-small-print"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ __('interactive_demo.small_print', ['hours' => $sessionHours]) }}</p>
+            <p class="form-privacy-notice">{!! __('legal.form_notice', ['privacy' => '<a href="'.e(route('privacy', ['locale' => $locale])).'">'.e(__('legal.privacy_link')).'</a>']) !!}</p>
           </form>
         @endif
 

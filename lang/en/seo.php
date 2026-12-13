@@ -25,13 +25,29 @@ return [
         'title' => 'Try the Gymivida Demo – Gym Software in 2 Minutes',
         'description' => 'Explore the real Gymivida gym management dashboard with sample members, classes, attendance and revenue under your gym\'s name. No registration or payment.',
     ],
+    'legal' => [
+        'title' => 'Legal Center – Terms, Privacy & Policies | Gymivida',
+        'description' => 'All Gymivida legal documents in one place: terms of service, refund policy, privacy policy, cookie policy, data processing agreement and data retention policy.',
+    ],
     'privacy' => [
         'title' => 'Privacy Policy | Gymivida',
-        'description' => 'How Gymivida collects, uses and protects the information gyms, staff and members share while using our gym management platform.',
+        'description' => 'How Pyraven Software Solutions, the operator of Gymivida, collects, uses, shares and protects personal data, and the rights you have in Egypt and abroad.',
     ],
     'terms' => [
-        'title' => 'Terms & Conditions and Refund Policy | Gymivida',
-        'description' => 'The terms that govern the Gymivida gym management platform, including subscriptions, free trials, payments and our refund policy.',
+        'title' => 'Terms of Service and Refund Policy | Gymivida',
+        'description' => 'The terms for gyms using Gymivida: plans, free trial, billing, cancellation, refund policy, data export and marketplace payments.',
+    ],
+    'cookies' => [
+        'title' => 'Cookie Policy | Gymivida',
+        'description' => 'The cookies the Gymivida website uses, why, for how long, and how to accept or refuse analytics cookies at any time.',
+    ],
+    'data_processing' => [
+        'title' => 'Data Processing Agreement for Gyms | Gymivida',
+        'description' => 'How Gymivida processes gym member data on behalf of gyms, our security measures and the list of subprocessors.',
+    ],
+    'data_retention' => [
+        'title' => 'Data Retention, Deletion and Export Policy | Gymivida',
+        'description' => 'How long Gymivida keeps data, how to delete an account, and how gym owners receive a full Excel export of their gym data.',
     ],
     'compare' => [
         'title' => 'Compare Gymivida – Gym Software vs Spreadsheets & More',

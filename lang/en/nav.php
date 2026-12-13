@@ -12,4 +12,6 @@ return [
     'privacy' => 'Privacy',
     'refund_policy' => 'Refund Policy',
     'affiliate' => 'Affiliate program',
+    'cookies' => 'Cookie Policy',
+    'legal' => 'Legal Center',
 ];

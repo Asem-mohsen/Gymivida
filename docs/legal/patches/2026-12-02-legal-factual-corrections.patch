@@ -1,0 +1,284 @@
+diff --git a/lang/ar/common.php b/lang/ar/common.php
+index 459f9de..3bfc112 100644
+--- a/lang/ar/common.php
++++ b/lang/ar/common.php
+@@ -18,10 +18,11 @@
+     'footer_tagline' => 'جيميفيدا هي نظام إدارة صالات الألعاب الرياضية الشامل المصمم لتبسيط العمليات اليومية وتحسين تجربة الأعضاء ومساعدة أصحاب الصالات على النمو بسرعة. أدر الفروع والمدربين والعضويات والتقارير — كل ذلك في منصة ذكية واحدة.',
+     'footer_copyright' => 'حقوق النشر',
+     'footer_all_rights' => 'جميع الحقوق محفوظة',
++    'footer_operator' => 'تدير جيميفيدا شركة بيرافين للحلول البرمجية (شركة شخص واحد محدودة المسئولية)، سجل تجاري رقم 271331، القاهرة، مصر.',
+     'footer_quick_links' => 'روابط سريعة',
+     'footer_services' => 'الخدمات',
+     'footer_contact_us' => 'اتصل بنا',
+-    'footer_address_line1' => 'منطقة الأعمال بالمدينة الذكية',
++    'footer_address_line1' => 'عمارة 3 ب، شارع الدكتور محمود إبراهيم، مدينة نصر',
+     'footer_address_line2' => 'القاهرة، مصر',
+     'footer_phone' => 'الهاتف',
+     'footer_email' => 'البريد الإلكتروني',
+diff --git a/lang/ar/privacy.php b/lang/ar/privacy.php
+index ca2d1fc..863bd34 100644
+--- a/lang/ar/privacy.php
++++ b/lang/ar/privacy.php
+@@ -5,7 +5,9 @@
+     'breadcrumb' => 'الخصوصية',
+     'intro' => 'جيميفيدا مبنية على الثقة. توضح إشعار الخصوصية هذا كيفية تعاملنا مع المعلومات التي يشاركها أصحاب الصالات والموظفون والأعضاء معنا أثناء استخدام منصة الإدارة.',
+     'last_updated' => 'آخر تحديث:',
+-    'last_updated_date' => '24 نوفمبر 2025',
++    'last_updated_date' => '2 ديسمبر 2026',
++    'operator_title' => 'من نحن',
++    'operator_p' => 'تدير جيميفيدا شركة بيرافين للحلول البرمجية (Pyraven Software Solutions)، شركة شخص واحد محدودة المسئولية مسجلة في جمهورية مصر العربية (سجل تجاري رقم 271331، مكتب سجل تجاري استثمار القاهرة)، ومقرها: عمارة 3 ب، شارع الدكتور محمود إبراهيم، مدينة نصر، القاهرة. في هذا المستند يُقصد بـ"جيميفيدا" و"نحن" شركة بيرافين للحلول البرمجية.',
+ 
+     'info_we_collect' => 'المعلومات التي نجمعها',
+     'info_we_collect_intro' => 'نجمع فقط البيانات اللازمة لتشغيل تجربة إدارة صالة آمنة وموثوقة. يشمل ذلك المعلومات المقدمة مباشرة من أصحاب الصالات والموظفين والأعضاء، إلى جانب بيانات النظام التي تساعدنا في الحفاظ على صحة المنصة.',
+@@ -67,5 +69,5 @@
+ 
+     'contact_title' => 'اتصل بنا',
+     'contact_intro' => 'إذا كانت لديك أسئلة حول الخصوصية أو اتفاقيات معالجة البيانات أو تحتاج نسخة موقعة من قائمة المعالجات الفرعية، تواصل معنا في أي وقت.',
+-    'contact_address' => 'منطقة الأعمال بالمدينة الذكية، القاهرة، مصر',
++    'contact_address' => 'عمارة 3 ب، شارع الدكتور محمود إبراهيم، مدينة نصر، القاهرة، مصر',
+ ];
+diff --git a/lang/ar/registration.php b/lang/ar/registration.php
+index 31c0117..8d0a280 100644
+--- a/lang/ar/registration.php
++++ b/lang/ar/registration.php
+@@ -19,9 +19,12 @@
+     'review_title' => 'مراجعة وإرسال',
+     'review_hint' => 'يرجى تأكيد بياناتك. عادةً يراجع فريقنا الطلبات خلال 24–48 ساعة.',
+     'confirm_submit' => 'أؤكد أن هذه المعلومات دقيقة وأرغب في إرسال طلبي.',
++    'confirm_legal' => 'أوافق على :terms وأُقر بالاطلاع على :privacy.',
++    'terms_link' => 'الشروط والأحكام',
++    'privacy_link' => 'سياسة الخصوصية',
+     'password' => 'كلمة المرور',
+     'confirm_password' => 'تأكيد كلمة المرور',
+-    'password_help' => '8 أحرف على الأقل، وتتضمن حرفًا كبيرًا واحدًا ورقمًا واحدًا على الأقل. ستستخدمها للدخول إلى لوحة تحكم الصالة بعد الموافقة والدفع.',
++    'password_help' => '8 أحرف على الأقل، وتتضمن حرفًا كبيرًا واحدًا ورقمًا واحدًا على الأقل. ستستخدمها للدخول إلى لوحة تحكم الصالة بعد الموافقة.',
+     'password_already_set' => 'تم تعيين كلمة المرور مسبقًا. اترك الحقل فارغًا للاحتفاظ بها.',
+     'password_mismatch' => 'كلمتا المرور غير متطابقتين.',
+     'password_min' => 'يجب أن تكون كلمة المرور 8 أحرف على الأقل.',
+diff --git a/lang/ar/terms.php b/lang/ar/terms.php
+index 32fc10a..4707df9 100644
+--- a/lang/ar/terms.php
++++ b/lang/ar/terms.php
+@@ -4,7 +4,8 @@
+     'title' => 'الشروط والأحكام',
+     'breadcrumb' => 'الشروط',
+     'intro' => 'تحكم هذه الشروط كيفية استخدام الصالات والموظفين والشركاء لمنصة جيميفيدا وواجهات البرمجة والخدمات المرتبطة. يرجى مراجعتها بعناية قبل تفعيل مساحة العمل الخاصة بك.',
+-    'last_updated' => 'آخر تحديث: 24 نوفمبر 2025',
++    'last_updated' => 'آخر تحديث: 2 ديسمبر 2026',
++    'operator_p' => 'تدير جيميفيدا شركة بيرافين للحلول البرمجية (Pyraven Software Solutions)، شركة شخص واحد محدودة المسئولية مسجلة في جمهورية مصر العربية (سجل تجاري رقم 271331، مكتب سجل تجاري استثمار القاهرة)، ومقرها: عمارة 3 ب، شارع الدكتور محمود إبراهيم، مدينة نصر، القاهرة. في هذا المستند يُقصد بـ"جيميفيدا" و"نحن" شركة بيرافين للحلول البرمجية.',
+ 
+     'agreement_title' => '1. الموافقة على الشروط',
+     'agreement_p' => 'بإنشاء مساحة عمل جيميفيدا أو توقيع نموذج طلب أو الوصول إلى أي جزء من المنصة، فإنك تقر بأنك قرأت وفهمت ووافقت على شروط الخدمة هذه وسياسة الخصوصية الخاصة بنا. إذا كنت تقبل نيابة عن شركة، فإنك تؤكد أن لديك السلطة لربط تلك الشركة بهذا الاتفاق.',
+diff --git a/lang/en/common.php b/lang/en/common.php
+index d4fc0ae..5bbe473 100644
+--- a/lang/en/common.php
++++ b/lang/en/common.php
+@@ -18,10 +18,11 @@
+     'footer_tagline' => 'Gymivida is the all-in-one gym management system designed to simplify daily operations, enhance member experience, and help gym owners grow faster. Manage branches, trainers, memberships, and reports — all in one smart platform.',
+     'footer_copyright' => 'Copyright',
+     'footer_all_rights' => 'All Rights Reserved',
++    'footer_operator' => 'Gymivida is operated by Pyraven Software Solutions (One Person Company with limited liability), Commercial Registration No. 271331, Cairo, Egypt.',
+     'footer_quick_links' => 'Quick Links',
+     'footer_services' => 'Services',
+     'footer_contact_us' => 'Contact Us',
+-    'footer_address_line1' => 'Smart City Business District',
++    'footer_address_line1' => 'Building 3B, Dr. Mahmoud Ibrahim Street, Nasr City',
+     'footer_address_line2' => 'Cairo, Egypt',
+     'footer_phone' => 'Phone',
+     'footer_email' => 'Email',
+diff --git a/lang/en/privacy.php b/lang/en/privacy.php
+index 7aff4c1..ca38757 100644
+--- a/lang/en/privacy.php
++++ b/lang/en/privacy.php
+@@ -5,7 +5,9 @@
+     'breadcrumb' => 'Privacy',
+     'intro' => 'Gymivida is built for trust. This privacy notice explains how we handle the information gyms, staff, and members share with us while using our management platform.',
+     'last_updated' => 'Last updated:',
+-    'last_updated_date' => 'November 24, 2025',
++    'last_updated_date' => 'December 2, 2026',
++    'operator_title' => 'Who We Are',
++    'operator_p' => 'Gymivida is operated by Pyraven Software Solutions, a One Person Company with limited liability registered in Egypt (Commercial Registration No. 271331, Cairo Investment Commercial Registry Office), with its registered office at Building 3B, Dr. Mahmoud Ibrahim Street, Nasr City, Cairo, Egypt. In this document, "Gymivida", "we" and "us" refer to Pyraven Software Solutions.',
+ 
+     'info_we_collect' => 'Information We Collect',
+     'info_we_collect_intro' => 'We only gather the data required to operate a secure, reliable gym management experience. This includes information provided directly by gym owners, staff, and members, along with system telemetry that helps us keep the platform healthy.',
+@@ -67,5 +69,5 @@
+ 
+     'contact_title' => 'Contact Us',
+     'contact_intro' => 'If you have questions about privacy, data processing agreements, or need a signed copy of our Subprocessor List, reach out anytime.',
+-    'contact_address' => 'Smart City Business District, Cairo, Egypt',
++    'contact_address' => 'Building 3B, Dr. Mahmoud Ibrahim Street, Nasr City, Cairo, Egypt',
+ ];
+diff --git a/lang/en/registration.php b/lang/en/registration.php
+index d7a129a..eb9b725 100644
+--- a/lang/en/registration.php
++++ b/lang/en/registration.php
+@@ -19,9 +19,12 @@
+     'review_title' => 'Review & submit',
+     'review_hint' => 'Please confirm your details. Our team typically reviews applications within 24–48 hours.',
+     'confirm_submit' => 'I confirm this information is accurate and I want to submit my application.',
++    'confirm_legal' => 'I agree to the :terms and acknowledge the :privacy.',
++    'terms_link' => 'Terms of Service',
++    'privacy_link' => 'Privacy Policy',
+     'password' => 'Password',
+     'confirm_password' => 'Confirm password',
+-    'password_help' => 'Minimum 8 characters, including at least one capital letter and one number. You will use this to access your gym dashboard after approval and payment.',
++    'password_help' => 'Minimum 8 characters, including at least one capital letter and one number. You will use this to access your gym dashboard after approval.',
+     'password_already_set' => 'Password already set. Leave blank to keep the current password.',
+     'password_mismatch' => 'Passwords do not match.',
+     'password_min' => 'Password must be at least 8 characters.',
+diff --git a/lang/en/terms.php b/lang/en/terms.php
+index 5390a7c..a2cf082 100644
+--- a/lang/en/terms.php
++++ b/lang/en/terms.php
+@@ -4,7 +4,8 @@
+     'title' => 'Terms',
+     'breadcrumb' => 'Terms',
+     'intro' => 'These terms govern how gyms, staff, and partners use the Gymivida platform, APIs, and related services. Please review them carefully before activating your workspace.',
+-    'last_updated' => 'Last Updated: November 24, 2025',
++    'last_updated' => 'Last Updated: December 2, 2026',
++    'operator_p' => 'Gymivida is operated by Pyraven Software Solutions, a One Person Company with limited liability registered in Egypt (Commercial Registration No. 271331, Cairo Investment Commercial Registry Office), with its registered office at Building 3B, Dr. Mahmoud Ibrahim Street, Nasr City, Cairo, Egypt. In this document, "Gymivida", "we" and "us" refer to Pyraven Software Solutions.',
+ 
+     'agreement_title' => '1. Agreement to Terms',
+     'agreement_p' => 'By creating a Gymivida workspace, signing an order form, or accessing any part of the platform, you acknowledge that you have read, understood, and agree to these Terms of Service and our Privacy Policy. If you are accepting on behalf of a company, you confirm that you have the authority to bind that company to this agreement.',
+diff --git a/resources/views/layout/footer/footer.blade.php b/resources/views/layout/footer/footer.blade.php
+index dd3d235..5ba9c69 100644
+--- a/resources/views/layout/footer/footer.blade.php
++++ b/resources/views/layout/footer/footer.blade.php
+@@ -53,6 +53,7 @@
+ 
+   <div class="container copyright text-center mt-4">
+     <p>© <span>{{ __('common.footer_copyright') }}</span> <strong class="px-1 sitename">{{ config('app.name') }}</strong> <span>{{ __('common.footer_all_rights') }}</span></p>
++    <p class="small mb-0">{{ __('common.footer_operator') }}</p>
+   </div>
+ </footer>
+ 
+diff --git a/resources/views/privacy.blade.php b/resources/views/privacy.blade.php
+index bc62e08..f1a4969 100644
+--- a/resources/views/privacy.blade.php
++++ b/resources/views/privacy.blade.php
+@@ -35,6 +35,11 @@
+                 <p><strong>{{ __('privacy.last_updated') }}</strong> {{ __('privacy.last_updated_date') }}</p>
+               </div>
+ 
++              <div id="who-we-are" class="privacy-section">
++                <h3>{{ __('privacy.operator_title') }}</h3>
++                <p>{{ __('privacy.operator_p') }}</p>
++              </div>
++
+               <div class="privacy-section">
+                 <h3>{{ __('privacy.info_we_collect') }}</h3>
+                 <p>{{ __('privacy.info_we_collect_intro') }}</p>
+diff --git a/resources/views/registration/form.blade.php b/resources/views/registration/form.blade.php
+index ab2e0f2..05558b8 100644
+--- a/resources/views/registration/form.blade.php
++++ b/resources/views/registration/form.blade.php
+@@ -395,7 +395,12 @@
+           <p>{{ __('registration.review_hint') }}</p>
+           <label class="confirm-row">
+             <input type="checkbox" name="confirm" value="1" required>
+-            <span>{{ __('registration.confirm_submit') }}</span>
++            {{-- Legal links open in a new tab so the half-filled form is kept. --}}
++            <span>{{ __('registration.confirm_submit') }}
++              {!! __('registration.confirm_legal', [
++                'terms' => '<a href="'.e(route('terms', ['locale' => $locale])).'" target="_blank" rel="noopener">'.e(__('registration.terms_link')).'</a>',
++                'privacy' => '<a href="'.e(route('privacy', ['locale' => $locale])).'" target="_blank" rel="noopener">'.e(__('registration.privacy_link')).'</a>',
++              ]) !!}</span>
+           </label>
+         </div>
+       </fieldset>
+diff --git a/resources/views/terms.blade.php b/resources/views/terms.blade.php
+index 0b1f193..da82879 100644
+--- a/resources/views/terms.blade.php
++++ b/resources/views/terms.blade.php
+@@ -37,6 +37,7 @@
+           <!-- Agreement Section -->
+           <div id="agreement" class="content-section">
+             <h3>{{ __('terms.agreement_title') }}</h3>
++            <p>{{ __('terms.operator_p') }}</p>
+             <p>{{ __('terms.agreement_p') }}</p>
+             <div class="info-box">
+               <i class="bi bi-info-circle"></i>
+diff --git a/tests/Feature/LegalPagesTest.php b/tests/Feature/LegalPagesTest.php
+new file mode 100644
+index 0000000..97d82e2
+--- /dev/null
++++ b/tests/Feature/LegalPagesTest.php
+@@ -0,0 +1,78 @@
++<?php
++
++namespace Tests\Feature;
++
++use Illuminate\Foundation\Testing\DatabaseTransactions;
++use Tests\TestCase;
++
++/**
++ * Legal pages must name the registered operator (see docs/legal/company-details.md),
++ * exist in both languages, and be linked from the registration consent checkbox.
++ */
++class LegalPagesTest extends TestCase
++{
++    use DatabaseTransactions;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++
++        $this->useMarketingDatabase();
++    }
++
++    public function test_terms_and_privacy_identify_the_registered_operator_in_both_languages(): void
++    {
++        $operator = ['en' => 'Pyraven Software Solutions', 'ar' => 'بيرافين للحلول البرمجية'];
++        $address = ['en' => 'Dr. Mahmoud Ibrahim Street', 'ar' => 'شارع الدكتور محمود إبراهيم'];
++
++        foreach (['en', 'ar'] as $locale) {
++            foreach (['/terms', '/privacy'] as $path) {
++                $html = $this->get("/$locale$path")->assertOk()->getContent();
++
++                $this->assertStringContainsString('<html lang="'.$locale.'" dir="'.($locale === 'ar' ? 'rtl' : 'ltr').'"', $html);
++                $this->assertStringContainsString($operator[$locale], $html, "$locale$path");
++                $this->assertStringContainsString('271331', $html, "$locale$path");
++                $this->assertStringContainsString('2026', $html, "$locale$path last-updated date");
++                $this->assertStringNotContainsString('Smart City', $html, "$locale$path");
++                $this->assertStringNotContainsString('المدينة الذكية', $html, "$locale$path");
++            }
++
++            $privacy = $this->get("/$locale/privacy")->getContent();
++            $this->assertStringContainsString($address[$locale], $privacy);
++        }
++    }
++
++    public function test_footer_links_to_legal_pages_and_names_the_operator(): void
++    {
++        foreach (['en', 'ar'] as $locale) {
++            $html = $this->get("/$locale")->assertOk()->getContent();
++
++            $this->assertStringContainsString('href="'.route('terms', ['locale' => $locale]).'"', $html);
++            $this->assertStringContainsString('href="'.route('privacy', ['locale' => $locale]).'"', $html);
++            $this->assertStringContainsString('href="'.route('terms', ['locale' => $locale]).'#refund-policy"', $html);
++            $this->assertStringContainsString('271331', $html);
++        }
++    }
++
++    public function test_registration_consent_links_to_terms_and_privacy(): void
++    {
++        foreach (['en', 'ar'] as $locale) {
++            $html = $this->get("/$locale/register")->assertOk()->getContent();
++
++            $this->assertMatchesRegularExpression('/<input type="checkbox" name="confirm" value="1" required>/', $html);
++            $this->assertStringContainsString('<a href="'.route('terms', ['locale' => $locale]).'" target="_blank" rel="noopener">'.__('registration.terms_link', [], $locale).'</a>', $html);
++            $this->assertStringContainsString('<a href="'.route('privacy', ['locale' => $locale]).'" target="_blank" rel="noopener">'.__('registration.privacy_link', [], $locale).'</a>', $html);
++            $this->assertStringNotContainsString('approval and payment', $html);
++        }
++    }
++
++    public function test_legal_pages_are_in_the_sitemap(): void
++    {
++        $sitemap = file_get_contents(public_path('sitemap.xml'));
++
++        foreach (['en', 'ar'] as $locale) {
++            $this->assertStringContainsString(url("/$locale/terms"), $sitemap);
++            $this->assertStringContainsString(url("/$locale/privacy"), $sitemap);
++        }
++    }
++}

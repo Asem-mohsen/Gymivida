@@ -3,6 +3,7 @@
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\RegistrationApiController;
 use App\Http\Controllers\RegistrationController;
@@ -51,8 +52,15 @@ Route::post('/api/v1/registration/social/unlink', [SocialRegistrationController:
 // Localized routes
 Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
-    Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
-    Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
+    // Legal documents (text: resources/legal/*.md, registry: App\Support\LegalDocuments)
+    Route::get('/terms', [LegalController::class, 'terms'])->name('terms');
+    Route::get('/privacy', [LegalController::class, 'privacy'])->name('privacy');
+    Route::prefix('legal')->controller(LegalController::class)->group(function () {
+        Route::get('/', 'index')->name('legal.index');
+        Route::get('/cookies', 'cookies')->name('legal.cookies');
+        Route::get('/data-processing', 'dataProcessing')->name('legal.data_processing');
+        Route::get('/data-retention', 'dataRetention')->name('legal.data_retention');
+    });
     Route::get('/faq', [HomeController::class, 'faqs'])->name('faqs');
 
     // Comparison pages (rows: Filament → Comparison Rows; copy: lang/*/compare.php)

@@ -235,6 +235,15 @@
     <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    // Consent Mode: analytics cookies only after the visitor accepts them in the cookie
+    // banner (components/cookie-consent + assets/js/cookie-consent.js). No ads on this site.
+    (function () {
+        var choice = (document.cookie.match(/(?:^|; )gv_consent=(granted|denied)/) || [])[1];
+        gtag('consent', 'default', {
+            analytics_storage: choice === 'granted' ? 'granted' : 'denied',
+            ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+    })();
     gtag('js', new Date());
 
     gtag('config', 'G-PFHL9QBPBY');

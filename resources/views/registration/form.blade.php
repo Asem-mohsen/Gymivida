@@ -395,7 +395,12 @@
           <p>{{ __('registration.review_hint') }}</p>
           <label class="confirm-row">
             <input type="checkbox" name="confirm" value="1" required>
-            <span>{{ __('registration.confirm_submit') }}</span>
+            {{-- Legal links open in a new tab so the half-filled form is kept. --}}
+            <span>{{ __('registration.confirm_submit') }}
+              {!! __('registration.confirm_legal', [
+                'terms' => '<a href="'.e(route('terms', ['locale' => $locale])).'" target="_blank" rel="noopener">'.e(__('registration.terms_link')).'</a>',
+                'privacy' => '<a href="'.e(route('privacy', ['locale' => $locale])).'" target="_blank" rel="noopener">'.e(__('registration.privacy_link')).'</a>',
+              ]) !!}</span>
           </label>
         </div>
       </fieldset>
