@@ -156,9 +156,9 @@
     @if($routeName === 'home')
         {{-- LCP image: same candidates/sizes as the hero <img> so the preload is reused --}}
         <link rel="preload" as="image" type="image/webp" fetchpriority="high"
-              href="{{ asset('assets/img/about/gymivida-about-2.webp') }}"
-              imagesrcset="{{ asset('assets/img/about/gymivida-about-2-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-2-800.webp') }} 800w, {{ asset('assets/img/about/gymivida-about-2.webp') }} 1024w"
-              imagesizes="(min-width: 992px) 50vw, 100vw">
+              href="{{ \App\Support\HomeImage::src('gymivida-gym-management-software') }}"
+              imagesrcset="{{ \App\Support\HomeImage::srcset('gymivida-gym-management-software', 1024) }}"
+              imagesizes="{{ \App\Support\HomeImage::SIZES }}">
     @endif
 
     <!-- Open Graph / Facebook -->

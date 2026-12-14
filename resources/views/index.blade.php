@@ -40,10 +40,12 @@
 
           <div class="col-lg-6">
             <div class="hero-image">
-              <picture>
-                <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-2-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-2-800.webp') }} 800w, {{ asset('assets/img/about/gymivida-about-2.webp') }} 1024w" sizes="(min-width: 992px) 50vw, 100vw">
-                <img src="{{ asset('assets/img/about/gymivida-about-2.png') }}" alt="{{ __('common.brand_name') }} – {{ __('hero.title') }}" class="img-fluid" width="1024" height="1024" fetchpriority="high" loading="eager">
-              </picture>
+              {{-- Same src/srcset/sizes as the preload in layout/header/head.blade.php --}}
+              <img class="img-fluid" src="{{ \App\Support\HomeImage::src('gymivida-gym-management-software') }}"
+                   srcset="{{ \App\Support\HomeImage::srcset('gymivida-gym-management-software', 1024) }}"
+                   sizes="{{ \App\Support\HomeImage::SIZES }}"
+                   width="1024" height="1024" loading="eager" fetchpriority="high"
+                   alt="{{ __('hero.image_alt') }}">
             </div>
           </div>
         </div>
@@ -90,10 +92,11 @@
 
           <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
             <div class="image-wrapper">
-              <picture>
-                <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-women-600.webp') }} 600w, {{ asset('assets/img/about/gymivida-about-women.webp') }} 1024w" sizes="(min-width: 992px) 50vw, 100vw">
-                <img src="{{ asset('assets/img/about/gymivida-about-women.png') }}" alt="{{ __('about.heading') }}" class="img-fluid" width="1024" height="1024" loading="lazy" decoding="async">
-              </picture>
+              <img class="img-fluid" src="{{ \App\Support\HomeImage::src('gymivida-gym-analytics-and-branch-management') }}"
+                   srcset="{{ \App\Support\HomeImage::srcset('gymivida-gym-analytics-and-branch-management', 1024) }}"
+                   sizes="{{ \App\Support\HomeImage::SIZES }}"
+                   width="1024" height="1024" loading="lazy" decoding="async"
+                   alt="{{ __('about.image_alt') }}">
             </div>
           </div>
         </div>
@@ -194,10 +197,11 @@
           </div>
           <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
             <div class="image-wrapper">
-              <picture>
-                <source type="image/webp" srcset="{{ asset('assets/img/about/gymivida-about-800.webp') }} 800w, {{ asset('assets/img/about/gymivida-about.webp') }} 1536w" sizes="(min-width: 992px) 50vw, 100vw">
-                <img src="{{ asset('assets/img/about/gymivida-about.png') }}" alt="{{ __('why_us.heading') }}" class="img-fluid" width="1536" height="1024" loading="lazy" decoding="async">
-              </picture>
+              <img class="img-fluid" src="{{ \App\Support\HomeImage::src('gymivida-membership-and-gym-operations') }}"
+                   srcset="{{ \App\Support\HomeImage::srcset('gymivida-membership-and-gym-operations', 1536) }}"
+                   sizes="{{ \App\Support\HomeImage::SIZES }}"
+                   width="1536" height="1024" loading="lazy" decoding="async"
+                   alt="{{ __('why_us.image_alt') }}">
             </div>
           </div>
         </div>

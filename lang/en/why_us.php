@@ -14,4 +14,5 @@ return [
     'responsive_support_description' => 'Our support team is always ready to help — whether you\'re onboarding, setting up new features, or optimizing your daily operations.',
     'maximum_efficiency' => 'Maximum Efficiency',
     'maximum_efficiency_description' => 'Save time and resources through automation and data-driven insights — so you can focus more on growing your gym, not managing it.',
+    'image_alt' => 'Gymivida screens showing member subscriptions, class schedules, assigned trainers, and payment status.',
 ];

@@ -9,4 +9,5 @@ return [
     'paragraph1' => 'We understand the challenges of running a fitness center — from handling memberships and trainer schedules to tracking performance and payments. That\'s why we built a powerful, all-in-one platform designed to simplify operations and enhance the member experience.',
     'paragraph2' => 'With automation, real-time insights, and seamless control, Gymivida enables you to focus on what truly matters — building stronger communities, achieving growth, and inspiring healthier lifestyles every day.',
     'contact_us' => 'Contact Us',
+    'image_alt' => 'Gymivida payments dashboard showing monthly revenue trends and a comparison of branch scores.',
 ];
