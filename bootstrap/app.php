@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Runs before routing: one canonical URL per page (no trailing slash)
         $middleware->prepend(\App\Http\Middleware\RemoveTrailingSlash::class);
+        // X-Robots-Tag: noindex on /admin* (Filament) and other non-public paths
+        $middleware->append(\App\Http\Middleware\NoindexPrivatePaths::class);
 
         $middleware->web(append: [
             \App\Http\Middleware\LocaleMiddleware::class,

@@ -76,6 +76,7 @@
                   <span class="text-muted">—</span>
                   {{ __('faq.pricing_plan_line', [
                       'monthly' => \App\Support\Money::format($monthly, $product->currency),
+                      'yearly_monthly' => \App\Support\Money::format($yearly / 12, $product->currency),
                       'yearly' => \App\Support\Money::format($yearly, $product->currency),
                   ]) }}
                   @if($yearlySaving > 0)

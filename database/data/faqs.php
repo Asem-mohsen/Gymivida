@@ -15,6 +15,10 @@
  * so sort_order 1–3 are the questions a new gym owner asks first.
  *
  * "match": earlier question_en values of the same FAQ, so the migration updates the row.
+ *
+ * 2026-12-14: registration is 3 steps (Owner, Gym, More details) and the logo is optional;
+ * "pricing page" instead of "pricing section on the homepage"; Arabic without tashkeel.
+ * Applied to live rows by 2026_12_14_100000_registration_faq_three_steps.
  */
 
 return [
@@ -47,28 +51,24 @@ AR,
         'question_en' => 'How do I register my gym on Gymivida?',
         'question_ar' => 'إزاي أسجل الجيم بتاعي على جيميفيدا؟',
         'answer_en' => <<<'EN'
-You register online yourself. There's no need to contact us first. Click "Register Your Gym" and fill in a short form in 5 steps:
+You register online yourself. There's no need to contact us first. Click "Register Your Gym" and fill in a short form in 3 steps:
 
-1. Owner: your name, email, phone, gender and a password. You can also continue with Google or Facebook instead of a password.
-2. Gym: gym name, address, city, contact phone, and the plan you want, billed monthly or yearly.
-3. Media: your gym logo (required). Email logo, footer logo and favicon are optional. JPG, PNG, WEBP or GIF, up to 20 MB each.
-4. Social: your Facebook, Instagram and X links (optional).
-5. More: gym type (mixed, ladies only or men only), target audience, amenities and notes (all optional). Then confirm your details and accept the Terms of Service.
+1. Owner: your name, email, phone, gender and a password. You can also continue with Google or Facebook instead of a password, and tell us how you heard about Gymivida (optional).
+2. Gym: gym name, address, city, contact phone, and the plan you want, billed monthly or yearly. On the same step you can add your logo, other images and your Facebook, Instagram and X links. The logo is optional: if you don't upload one, we create a logo from your gym's initials, and you can change it anytime from your dashboard. Email logo, footer logo and favicon are optional too. JPG, PNG, WEBP or GIF, up to 20 MB each.
+3. More details: gym type (mixed, ladies only or men only), target audience, amenities and notes (all optional). Then confirm your details and accept the Terms of Service.
 
 No payment or card is needed to register. After you submit, our team reviews your application, usually within 24–48 hours. Once it's approved, you sign in to your dashboard on gymivida.com and your free trial starts.
 
 Tip: "Save draft" keeps your progress in the same browser session, so it's easiest to finish in one sitting.
 EN,
         'answer_ar' => <<<'AR'
-التسجيل أونلاين بنفسك، ومش محتاج تتواصل معانا الأول. اضغط "سجّل صالتك" واملا نموذج قصير من 5 خطوات:
+التسجيل أونلاين بنفسك، ومش محتاج تتواصل معانا الأول. اضغط "سجل جيمك" واملا نموذج قصير من 3 خطوات:
 
-1. المالك: اسمك، الإيميل، رقم الموبايل، النوع، وكلمة سر. وتقدر تكمل بحساب Google أو Facebook بدل كلمة السر.
-2. الجيم: اسم الجيم، العنوان، المدينة، رقم التواصل، والباقة اللي تناسبك، بدفع شهري أو سنوي.
-3. الصور: لوجو الجيم (إجباري). لوجو الإيميل، لوجو الفوتر، والأيقونة اختياري. الصيغ JPG أو PNG أو WEBP أو GIF، لحد 20 ميجا للصورة.
-4. السوشيال: لينكات Facebook وInstagram وX (اختياري).
-5. تفاصيل إضافية: نوع الجيم (مختلط، سيدات فقط، أو رجال فقط)، الفئة المستهدفة، المرافق، وملاحظات (كله اختياري). وبعدين تأكد بياناتك وتوافق على شروط الخدمة.
+1. المالك: اسمك، الإيميل، رقم الموبايل، النوع، وكلمة سر. وتقدر تكمل بحساب Google أو Facebook بدل كلمة السر، وتقولنا عرفت جيميفيدا منين (اختياري).
+2. الجيم: اسم الجيم، العنوان، المدينة، رقم التواصل، والباقة اللي تناسبك، بدفع شهري أو سنوي. وفي نفس الخطوة تقدر تضيف اللوجو وصور تانية ولينكات Facebook وInstagram وX. اللوجو اختياري: لو مرفعتش لوجو، بنعملك لوجو من الحروف الأولى لاسم الجيم، وتقدر تغيره في أي وقت من لوحة التحكم. لوجو الإيميل، لوجو الفوتر، والأيقونة اختياري كمان. الصيغ JPG أو PNG أو WEBP أو GIF، لحد 20 ميجا للصورة.
+3. تفاصيل إضافية: نوع الجيم (مختلط، سيدات فقط، أو رجال فقط)، الفئة المستهدفة، المرافق، وملاحظات (كله اختياري). وبعدين تأكد بياناتك وتوافق على شروط الخدمة.
 
-التسجيل مش محتاج أي دفع أو كارت. بعد ما تبعت الطلب، فريقنا بيراجعه عادةً خلال 24–48 ساعة. أول ما يتوافق عليه، تقدر تدخل لوحة التحكم بتاعتك على gymivida.com وتبدأ الفترة التجريبية المجانية.
+التسجيل مش محتاج أي دفع أو كارت. بعد ما تبعت الطلب، فريقنا بيراجعه عادة خلال 24–48 ساعة. أول ما يتوافق عليه، تقدر تدخل لوحة التحكم بتاعتك على gymivida.com وتبدأ الفترة التجريبية المجانية.
 
 نصيحة: "حفظ المسودة" بيحفظ تقدمك في نفس جلسة المتصفح، فالأسهل إنك تخلص التسجيل مرة واحدة.
 AR,
@@ -105,9 +105,9 @@ When the trial ends, you pay for the billing period you chose (monthly or yearly
 If no payment is made when the trial ends, access to your dashboard may be suspended until you pay.
 EN,
         'answer_ar' => <<<'AR'
-لا. التسجيل والفترة التجريبية مجانًا، ومش بنطلب منك كارت.
+لا. التسجيل والفترة التجريبية مجانا، ومش بنطلب منك كارت.
 
-لما التجربة تخلص، بتدفع حسب مدة الاشتراك اللي اخترتها (شهري أو سنوي) عشان تكمل استخدام جيميفيدا. الدفع بيكون مقدمًا وأونلاين عن طريق مزود الدفع بتاعنا، وإحنا مش بنحتفظ ببيانات الكارت كاملة.
+لما التجربة تخلص، بتدفع حسب مدة الاشتراك اللي اخترتها (شهري أو سنوي) عشان تكمل استخدام جيميفيدا. الدفع بيكون مقدما وأونلاين عن طريق مزود الدفع بتاعنا، وإحنا مش بنحتفظ ببيانات الكارت كاملة.
 
 لو مفيش دفع لما التجربة تخلص، ممكن الوصول للوحة التحكم يتوقف لحد ما تدفع.
 AR,
@@ -126,7 +126,7 @@ You get the real Gymivida dashboard under your gym's name, filled with sample me
 When you're ready, the demo takes you back to registration with your details already filled in.
 EN,
         'answer_ar' => <<<'AR'
-أيوه. اضغط "جرّب العرض التفاعلي" في الصفحة الرئيسية، واكتب اسم الجيم واسمك وبلدك. مش محتاج إيميل أو موبايل أو كلمة سر.
+أيوه. اضغط "جرب العرض التفاعلي" في الصفحة الرئيسية، واكتب اسم الجيم واسمك وبلدك. مش محتاج إيميل أو موبايل أو كلمة سر.
 
 هتدخل لوحة تحكم جيميفيدا الحقيقية باسم الجيم بتاعك، وفيها بيانات تجريبية: مشتركين، اشتراكات، كلاسات، حضور، إيرادات، وفرعين. البيانات وهمية، والعرض لفترة محدودة، ومفيش حاجة بتتحفظ.
 
@@ -157,7 +157,7 @@ Professional adds: data import, notifications and announcements, a mobile app fo
 
 Enterprise adds: an AI assistant, expense management, corporate memberships, custom Excel reports, member groups, advanced promotions, referrals and rewards, priority phone and chat support, a dedicated account manager and on-site training.
 
-The pricing section on the homepage shows the full list for each plan.
+The pricing page shows the full list for each plan.
 EN,
         'answer_ar' => <<<'AR'
 كل الباقات فيها:
@@ -177,7 +177,7 @@ EN,
 
 باقة النخبة بتضيف: مساعد ذكاء اصطناعي، إدارة المصروفات، اشتراكات الشركات، تقارير Excel مخصصة، مجموعات المشتركين، عروض ترويجية متقدمة، نظام الإحالة والمكافآت، دعم أولوية بالتليفون والشات، مدير حساب مخصص، وتدريب في مقر الجيم.
 
-قسم الأسعار في الصفحة الرئيسية فيه القايمة الكاملة لكل باقة.
+صفحة الأسعار فيها القايمة الكاملة لكل باقة.
 AR,
     ],
     [
@@ -198,9 +198,9 @@ EN,
         'answer_ar' => <<<'AR'
 بتختار الدفع الشهري أو السنوي وإنت بتسجل. السنوي أرخص من 12 دفعة شهرية، وسؤال الأسعار اللي فوق فيه السعرين لكل باقة.
 
-• الدفع بيكون مقدمًا عن كل فترة.
-• الاشتراك بيتجدد تلقائيًا لنفس المدة لحد ما تلغيه، وبنبعتلك إيميل تذكير قبل التجديد.
-• تقدر ترقّي باقتك في أي وقت من لوحة التحكم (تحديث الباقة).
+• الدفع بيكون مقدما عن كل فترة.
+• الاشتراك بيتجدد تلقائيا لنفس المدة لحد ما تلغيه، وبنبعتلك إيميل تذكير قبل التجديد.
+• تقدر ترقي باقتك في أي وقت من لوحة التحكم (تحديث الباقة).
 • لو نزلت لباقة أصغر، مفيش استرداد أو رصيد عن باقي المدة الحالية.
 • لو غيرنا الأسعار، بنبلغك بالإيميل قبلها بـ 14 يوم على الأقل، والسعر الجديد بيبدأ من فترة الدفع اللي بعدها.
 AR,
@@ -243,7 +243,7 @@ EN,
 
 والتحكم في إيدك:
 
-• تفعّل أو تقفل الدفع الأونلاين للجيم.
+• تفعل أو تقفل الدفع الأونلاين للجيم.
 • لكل كلاس، تحدد هل غير المشتركين يقدروا يحجزوه ولا مشتركينك بس.
 
 دليل الجيمات على gymivida.com بيكبر في كل مصر، فعدد الناس الجديدة اللي هتوصلك منه بيعتمد على مدينتك.
@@ -280,9 +280,9 @@ For memberships and bookings sold through gymivida.com, any commission and the p
 The membership is between you and your member. You set your own refund, cancellation, freeze and transfer rules in the dashboard, and members accept them before they pay or book.
 EN,
         'answer_ar' => <<<'AR'
-لما الدفع الأونلاين يكون مفعّل، المشتركين بيدفعوا عن طريق Paymob، مزود الدفع بتاعنا (كروت ومحافظ إلكترونية). وتقدر كمان تسجل المدفوعات اللي بتتدفع في الاستقبال، فكله بيتتابع في مكان واحد.
+لما الدفع الأونلاين يكون مفعل، المشتركين بيدفعوا عن طريق Paymob، مزود الدفع بتاعنا (كروت ومحافظ إلكترونية). وتقدر كمان تسجل المدفوعات اللي بتتدفع في الاستقبال، فكله بيتتابع في مكان واحد.
 
-بالنسبة للاشتراكات والحجوزات اللي بتتباع من خلال gymivida.com، أي عمولة وطريقة تحويل الفلوس بيتفق عليها معاك كتابةً. ومواعيد التحويل بتعتمد على تسوية Paymob.
+بالنسبة للاشتراكات والحجوزات اللي بتتباع من خلال gymivida.com، أي عمولة وطريقة تحويل الفلوس بيتفق عليها معاك كتابة. ومواعيد التحويل بتعتمد على تسوية Paymob.
 
 الاشتراك اتفاق بينك وبين المشترك. إنت بتحدد قواعد الاسترداد والإلغاء والتجميد والنقل من لوحة التحكم، والمشترك بيوافق عليها قبل ما يدفع أو يحجز.
 AR,
@@ -385,7 +385,7 @@ We protect it with encrypted connections (HTTPS), role-based permissions for you
 Full details are in our Privacy Policy and Data Processing Agreement.
 EN,
         'answer_ar' => <<<'AR'
-الجيم بتاعك هو اللي يملك البيانات اللي إنت وموظفينك بتدخلوها. إحنا بنستخدمها بس عشان نشغّل الخدمة ليك، ومش بنبيعها ولا بنستخدمها في الإعلانات.
+الجيم بتاعك هو اللي يملك البيانات اللي إنت وموظفينك بتدخلوها. إحنا بنستخدمها بس عشان نشغل الخدمة ليك، ومش بنبيعها ولا بنستخدمها في الإعلانات.
 
 وبنحميها باتصال مشفر (HTTPS)، وصلاحيات لموظفينك حسب دور كل واحد، ووصول محدود من ناحيتنا، ونسخ احتياطية منتظمة.
 
@@ -410,7 +410,7 @@ EN,
 
 • بتفضل تستخدم النظام بالكامل لحد نهاية الفترة اللي دفعتها، ومش هيتسحب منك فلوس تاني.
 • قبل الإلغاء، بنبعتلك نسخة كاملة من كل بيانات الجيم في ملف Excel.
-• بعد ما الاشتراك ينتهي، بيانات الجيم بتتمسح أو بتتشال منها أي معلومة تعرّف الأشخاص. والفواتير بتتحفظ حسب قانون الضرائب المصري.
+• بعد ما الاشتراك ينتهي، بيانات الجيم بتتمسح أو بتتشال منها أي معلومة تعرف الأشخاص. والفواتير بتتحفظ حسب قانون الضرائب المصري.
 AR,
     ],
     [
@@ -429,7 +429,7 @@ EN,
         'answer_ar' => <<<'AR'
 مدفوعات الاشتراك مش بتترد بعد ما تتم، ومفيش استرداد عن مدة مستخدمتهاش أو جزء من فترة أو لو نزلت لباقة أصغر.
 
-لكن بنرد الفلوس في حالة الدفع المكرر، أو خطأ في الفاتورة اتأكدنا منه، أو لو القانون بيطلب كده. ابعت إيميل على info@gymivida.com فيه اسم الجيم وتفاصيل الدفع. الاسترداد اللي بيتوافق عليه بيرجع لنفس وسيلة الدفع، عادةً خلال 7–14 يوم عمل.
+لكن بنرد الفلوس في حالة الدفع المكرر، أو خطأ في الفاتورة اتأكدنا منه، أو لو القانون بيطلب كده. ابعت إيميل على info@gymivida.com فيه اسم الجيم وتفاصيل الدفع. الاسترداد اللي بيتوافق عليه بيرجع لنفس وسيلة الدفع، عادة خلال 7–14 يوم عمل.
 
 استرداد فلوس مشتركينك بيمشي حسب السياسات اللي إنت بتحددها للجيم.
 AR,

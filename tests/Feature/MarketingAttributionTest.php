@@ -85,6 +85,7 @@ class MarketingAttributionTest extends TestCase
                 'reference' => self::TOKEN, 'status' => 'draft', 'current_step' => 1, 'can_edit' => true,
             ]], 201),
             'gym-platform.test/api/v1/gym-registrations/' . self::TOKEN . '/submit-step' => Http::response(['success' => true, 'data' => ['next_step' => 2]]),
+            'gym-platform.test/api/v1/gym-registrations/' . self::TOKEN . '/save-draft' => Http::response(['success' => true, 'data' => ['saved' => true]]),
             'gym-platform.test/api/v1/gym-registrations/' . self::TOKEN . '/submit' => Http::response([
                 'success' => true,
                 'data' => ['status' => 'submitted'],
@@ -311,6 +312,54 @@ class MarketingAttributionTest extends TestCase
         $this->browse('POST', '/api/v1/registration/step', $this->step1())->assertOk();
 
         $this->assertSame('facebook', $this->sentTo('/submit-step')->data()['attribution']['first_touch']['source']);
+    }
+
+    // ---- Recheck: a UTM-tagged visit reaches every registration call ----
+
+    /**
+     * The automated half of the "?utm_source=test&utm_campaign=recheck" check. The manual half
+     * (the row in the Gymivida admin's Acquisition section on staging) is in
+     * docs/analytics/attribution-recheck.md.
+     */
+    public function test_recheck_utm_visit_reaches_every_registration_call(): void
+    {
+        $this->browserCookies(['gv_consent' => self::MARKETING, '_ga' => 'GA1.1.111.222']);
+        $this->visit('/en?utm_source=test&utm_campaign=recheck&gclid=RECHECK1', 'https://www.google.com/')->assertOk();
+        $this->visit('/en/pricing');
+        $this->visit('/en/register');
+
+        $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1'])->assertOk();
+        $this->browse('POST', '/api/v1/registration/draft', $this->step1(['heard_about' => 'instagram']))->assertOk();
+        $this->browse('POST', '/api/v1/registration/step', $this->step1(['heard_about' => 'instagram']))->assertOk();
+
+        foreach (['/api/v1/gym-registrations', '/save-draft', '/submit-step'] as $call) {
+            $body = $this->sentTo($call)->data();
+            $first = $body['attribution']['first_touch'];
+            $this->assertSame(['test', 'recheck'], [$first['source'], $first['campaign']], $call);
+            $this->assertSame('/en', $first['landing_page'], $call);
+            $this->assertSame('https://www.google.com', $first['referrer'], $call);
+            $this->assertSame('RECHECK1', $first['gclid'], "{$call}: click ID with marketing consent");
+            $this->assertSame('111.222', $body['attribution']['ga_client_id'], $call);
+            $this->assertSame(['analytics' => true, 'ads' => true], $body['consent'], $call);
+        }
+
+        $this->assertSame('instagram', $this->sentTo('/submit-step')->data()['heard_about']);
+    }
+
+    public function test_recheck_without_marketing_consent_sends_utms_but_no_click_ids(): void
+    {
+        $this->browserCookies(['gv_consent' => self::ESSENTIAL]);
+        $this->visit('/ar?utm_source=test&utm_campaign=recheck&fbclid=RECHECK2')->assertOk();
+        $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1'])->assertOk();
+        $this->browse('POST', '/api/v1/registration/draft', $this->step1())->assertOk();
+
+        foreach (['/api/v1/gym-registrations', '/save-draft'] as $call) {
+            $body = $this->sentTo($call)->data();
+            $this->assertSame('recheck', $body['attribution']['first_touch']['campaign'], $call);
+            $this->assertNull($body['attribution']['first_touch']['fbclid'] ?? null, $call);
+            $this->assertArrayNotHasKey('ga_client_id', $body['attribution'], $call);
+            $this->assertSame(['analytics' => false, 'ads' => false], $body['consent'], $call);
+        }
     }
 
     // ---- 6. How did you hear about Gymivida? ----

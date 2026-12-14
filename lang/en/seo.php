@@ -15,6 +15,11 @@ return [
         'description' => 'Answers about Gymivida gym management software: plans and pricing, the :days-day free trial, branches, bookings and how to get your gym started.',
         'description_no_trial' => 'Answers about Gymivida gym management software: plans and pricing, branches, bookings and how to get your gym started.',
     ],
+    'pricing' => [
+        'title' => 'Gymivida Pricing – Gym Management Software Plans',
+        'description' => 'Gymivida plans and prices in EGP: pay monthly or yearly. Every plan starts with a :days-day free trial and no payment upfront. Compare what each plan includes.',
+        'description_no_trial' => 'Gymivida plans and prices in EGP: pay monthly or yearly, with no payment upfront to register. Compare what each plan includes.',
+    ],
     'register' => [
         'title' => 'Register Your Gym – :days-Day Free Trial | Gymivida',
         'title_no_trial' => 'Register Your Gym | Gymivida',

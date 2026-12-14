@@ -70,6 +70,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
         Route::get('/data-retention', 'dataRetention')->name('legal.data_retention');
     });
     Route::get('/faq', [HomeController::class, 'faqs'])->name('faqs');
+    Route::get('/pricing', [HomeController::class, 'pricing'])->name('pricing');
 
     // Comparison pages (rows: Filament → Comparison Rows; copy: lang/*/compare.php)
     Route::prefix('compare')->controller(CompareController::class)->group(function () {

@@ -55,6 +55,24 @@
     <priority>0.8</priority>
             </url>
     <url>
+    <loc>https://gymivida.pyraven.com/en/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gymivida.pyraven.com/en/pricing" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gymivida.pyraven.com/ar/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gymivida.pyraven.com/en/pricing" />
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+            </url>
+    <url>
+    <loc>https://gymivida.pyraven.com/ar/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gymivida.pyraven.com/en/pricing" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gymivida.pyraven.com/ar/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gymivida.pyraven.com/en/pricing" />
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+            </url>
+    <url>
     <loc>https://gymivida.pyraven.com/en/faq</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://gymivida.pyraven.com/en/faq" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://gymivida.pyraven.com/ar/faq" />

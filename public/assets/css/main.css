@@ -4839,7 +4839,8 @@ section,
   margin-left: 8px;
 }
 
-.pricing-price .yearly-total {
+.pricing-price .yearly-total,
+.pricing-price .price-alternative {
   text-align: center;
   font-size: 14px;
   color: var(--default-color);

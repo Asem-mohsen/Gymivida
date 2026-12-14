@@ -11,7 +11,14 @@ return [
     // Currency as shown in body copy (structured data keeps the ISO code)
     'currency_labels' => ['EGP' => 'EGP'],
     'month' => '/month',
-    'billed_annually' => 'Billed :amount annually',
+    // Under the big price: both prices spelled out, e.g. "or EGP 2,500/month billed yearly as EGP 30,000"
+    'or_yearly' => 'or :yearly_monthly/month billed yearly as :yearly',
+    'billed_yearly_or_monthly' => 'Billed yearly as :yearly. Or :monthly/month billed monthly.',
+    // /{locale}/pricing
+    'breadcrumb' => 'Pricing',
+    'page_title' => 'Gymivida plans and prices',
+    'page_intro' => 'Every plan starts with a free trial and no payment upfront. Pay monthly, or pay yearly for a lower monthly price.',
+    'page_faq_hint' => 'Questions about billing, the free trial or cancelling?',
     'days_free_trial' => ':days days free trial',
     'get_started' => 'Get Started',
     'upgrade' => 'Upgrade',

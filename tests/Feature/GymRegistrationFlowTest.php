@@ -37,7 +37,7 @@ class GymRegistrationFlowTest extends TestCase
         $response = $this->get('/ar/register');
 
         $response->assertOk();
-        $response->assertSee('سجّل صالتك', false);
+        $response->assertSee('سجل جيمك', false);
     }
 
     public function test_contact_form_does_not_accept_registration_link_flag(): void
@@ -111,7 +111,7 @@ class GymRegistrationFlowTest extends TestCase
         $this->get('/ar/register')
             ->assertOk()
             ->assertSee('المالك', false)
-            ->assertSee('النادي', false)
+            ->assertSee('الجيم', false)
             ->assertSee('تفاصيل إضافية', false)
             ->assertSee('صور إضافية (اختياري)', false);
     }

@@ -19,6 +19,7 @@ class SeoService
     public const PAGES = [
         'home' => ['route' => 'home', 'breadcrumb' => null],
         'faq' => ['route' => 'faqs', 'breadcrumb' => 'faq.breadcrumb'],
+        'pricing' => ['route' => 'pricing', 'breadcrumb' => 'pricing.breadcrumb'],
         'register' => ['route' => 'registration.show', 'breadcrumb' => 'registration.page_title'],
         'demo' => ['route' => 'demo.show', 'breadcrumb' => 'interactive_demo.cta'],
         'legal' => ['route' => 'legal.index', 'breadcrumb' => 'legal.center_breadcrumb'],

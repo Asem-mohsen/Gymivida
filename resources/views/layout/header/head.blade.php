@@ -87,7 +87,8 @@
             array_push($schemaGraph, ...$seoService->extraSchema($seoPage, $currentLocale));
         }
 
-        if ($seoPage === 'home') {
+        // Home and /pricing show the plans: describe the software with its real prices.
+        if (in_array($seoPage, ['home', 'pricing'], true)) {
             $software = [
                 '@type' => 'SoftwareApplication',
                 '@id' => url('/') . '#software',
@@ -116,7 +117,7 @@
                             'priceCurrency' => $p->currency,
                             'unitCode' => 'MON',
                         ],
-                        'url' => $homeUrl . '#pricing',
+                        'url' => route('pricing', ['locale' => $currentLocale]),
                     ])->values()->all();
             }
             $schemaGraph[] = $software;

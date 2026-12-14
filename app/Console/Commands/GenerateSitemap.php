@@ -24,9 +24,10 @@ class GenerateSitemap extends Command
      * "views"/"lang" feed <lastmod>; "content" adds DB tables shown on the page.
      */
     private const PAGES = [
-        'home' => ['priority' => 1.0, 'freq' => Url::CHANGE_FREQUENCY_WEEKLY, 'views' => ['index'], 'lang' => ['hero', 'about', 'services', 'why_us', 'pricing', 'system', 'demo', 'contact', 'faq'], 'content' => [Product::class, Service::class, Faq::class]],
+        'home' => ['priority' => 1.0, 'freq' => Url::CHANGE_FREQUENCY_WEEKLY, 'views' => ['index', 'partials/pricing'], 'lang' => ['hero', 'about', 'services', 'why_us', 'pricing', 'system', 'demo', 'contact', 'faq'], 'content' => [Product::class, Service::class, Faq::class]],
         'register' => ['priority' => 0.9, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['registration/form'], 'lang' => ['registration'], 'content' => [Product::class]],
         'demo' => ['priority' => 0.8, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['demo/show'], 'lang' => ['interactive_demo'], 'content' => []],
+        'pricing' => ['priority' => 0.8, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['pricing', 'partials/pricing'], 'lang' => ['pricing'], 'content' => [Product::class]],
         'faq' => ['priority' => 0.7, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['faqs'], 'lang' => ['faq'], 'content' => [Faq::class, Product::class]],
         'compare' => ['priority' => 0.7, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/index', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],
         'compare_spreadsheets' => ['priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY, 'views' => ['compare/spreadsheets', 'compare/partials/table'], 'lang' => ['compare'], 'content' => [ComparisonRow::class, Product::class]],

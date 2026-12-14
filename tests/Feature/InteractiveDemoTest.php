@@ -128,7 +128,7 @@ class InteractiveDemoTest extends TestCase
 
         $this->get('/ar/demo')->assertOk()
             ->assertSee('dir="rtl"', false)
-            ->assertSee('شاهد جيميفيدا يدير ناديك خلال دقيقتين')
+            ->assertSee('شوف جيميفيدا بيدير الجيم بتاعك في دقيقتين')
             ->assertSee('شغّل العرض التجريبي')
             ->assertSee('الأردن');
     }

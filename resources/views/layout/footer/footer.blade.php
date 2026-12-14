@@ -22,7 +22,7 @@
           <li><a href="{{ route('home', ['locale' => $currentLocale]) }}">{{ __('nav.home') }}</a></li>
           <li><a href="{{ route('registration.show', ['locale' => $currentLocale]) }}">{{ __('registration.page_title') }}</a></li>
           <li><a href="{{ \App\Support\Marketing\OutboundLink::url(str_replace('{locale}', $currentLocale, config('app.affiliate_url'))) }}" data-gv-out target="_blank" rel="noopener noreferrer">{{__('nav.affiliate')}}</a></li>
-          <li><a href="{{ route('home', ['locale' => $currentLocale]) }}#pricing">{{ __('nav.pricing') }}</a></li>
+          <li><a href="{{ route('pricing', ['locale' => $currentLocale]) }}">{{ __('nav.pricing') }}</a></li>
           <li><a href="{{ route('faqs', ['locale' => $currentLocale]) }}">{{ __('nav.faq') }}</a></li>
           <li><a href="{{ route('compare.index', ['locale' => $currentLocale]) }}">{{ __('compare.hub.title') }}</a></li>
         </ul>
