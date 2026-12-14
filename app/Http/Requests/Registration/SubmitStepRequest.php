@@ -30,9 +30,7 @@ class SubmitStepRequest extends FormRequest
                 'owner_phone' => ['required', 'string', 'max:50'],
                 'owner_gender' => ['required', 'in:male,female'],
                 'owner_password' => ['nullable', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[0-9]/', 'confirmed'],
-                // Must be listed so validated() forwards it to Website B's confirmed rule.
                 'owner_password_confirmation' => ['nullable', 'string'],
-                ...HeardAboutRules::rules(),
             ],
             2 => [
                 'step' => ['required', 'integer', 'in:2'],
@@ -72,6 +70,7 @@ class SubmitStepRequest extends FormRequest
                 'amenities' => ['nullable', 'array'],
                 'amenities.*' => ['in:personal_training,group_classes,pool,sauna,spa,cafe,parking,childcare,lockers,wifi,twentyfour_seven,crossfit'],
                 'additional_info' => ['nullable', 'string', 'max:1000'],
+                ...HeardAboutRules::rules(),
             ],
             default => [
                 'step' => ['required', 'integer', Rule::in([1, 2, 3])],

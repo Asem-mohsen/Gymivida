@@ -329,8 +329,8 @@ class MarketingAttributionTest extends TestCase
         $this->visit('/en/register');
 
         $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1'])->assertOk();
-        $this->browse('POST', '/api/v1/registration/draft', $this->step1(['heard_about' => 'instagram']))->assertOk();
-        $this->browse('POST', '/api/v1/registration/step', $this->step1(['heard_about' => 'instagram']))->assertOk();
+        $this->browse('POST', '/api/v1/registration/draft', $this->step1())->assertOk();
+        $this->browse('POST', '/api/v1/registration/step', $this->step1())->assertOk();
 
         foreach (['/api/v1/gym-registrations', '/save-draft', '/submit-step'] as $call) {
             $body = $this->sentTo($call)->data();
@@ -343,7 +343,6 @@ class MarketingAttributionTest extends TestCase
             $this->assertSame(['analytics' => true, 'ads' => true], $body['consent'], $call);
         }
 
-        $this->assertSame('instagram', $this->sentTo('/submit-step')->data()['heard_about']);
     }
 
     public function test_recheck_without_marketing_consent_sends_utms_but_no_click_ids(): void
@@ -362,7 +361,12 @@ class MarketingAttributionTest extends TestCase
         }
     }
 
-    // ---- 6. How did you hear about Gymivida? ----
+    // ---- 6. How did you hear about Gymivida? (asked on the last step, "More details") ----
+
+    private function finalSubmit(array $extra = []): \Illuminate\Testing\TestResponse
+    {
+        return $this->browse('POST', '/api/v1/registration/submit', array_merge(['confirm' => 1], $extra));
+    }
 
     private function step1(array $extra = []): array
     {
@@ -372,18 +376,29 @@ class MarketingAttributionTest extends TestCase
         ], $extra);
     }
 
+    public function test_6_heard_about_is_saved_on_the_draft_before_the_final_submit(): void
+    {
+        $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1']);
+
+        $this->finalSubmit(['gym_type' => 'mixed', 'heard_about' => 'other', 'heard_about_other' => ' A friend at the gym '])->assertOk();
+        $draft = $this->sentTo('/save-draft')->data();
+        $this->assertSame('other', $draft['heard_about']);
+        $this->assertSame('A friend at the gym', $draft['heard_about_other']);
+
+        // The platform's /submit takes only the step-3 fields.
+        $submit = $this->sentTo('/submit')->data();
+        $this->assertSame('mixed', $submit['gym_type']);
+        $this->assertArrayNotHasKey('heard_about', $submit);
+        $this->assertArrayNotHasKey('heard_about_other', $submit);
+    }
+
     public function test_6_heard_about_other_is_sent_only_with_other(): void
     {
         $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1']);
 
-        $this->browse('POST', '/api/v1/registration/step', $this->step1(['heard_about' => 'other', 'heard_about_other' => ' A friend at the gym ']))->assertOk();
-        $sent = $this->sentTo('/submit-step')->data();
-        $this->assertSame('other', $sent['heard_about']);
-        $this->assertSame('A friend at the gym', $sent['heard_about_other']);
-
         // Switched to Instagram: the old text box value isn't sent.
-        $this->browse('POST', '/api/v1/registration/step', $this->step1(['heard_about' => 'instagram', 'heard_about_other' => 'A friend at the gym']))->assertOk();
-        $sent = $this->sentTo('/submit-step')->data();
+        $this->finalSubmit(['heard_about' => 'instagram', 'heard_about_other' => 'A friend at the gym'])->assertOk();
+        $sent = $this->sentTo('/save-draft')->data();
         $this->assertSame('instagram', $sent['heard_about']);
         $this->assertArrayNotHasKey('heard_about_other', $sent);
     }
@@ -392,11 +407,12 @@ class MarketingAttributionTest extends TestCase
     {
         $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1']);
 
-        $this->browse('POST', '/api/v1/registration/step', $this->step1())->assertOk();
-        $this->assertArrayNotHasKey('heard_about', $this->sentTo('/submit-step')->data());
+        $this->finalSubmit(['heard_about' => 'billboard'])->assertStatus(422);
+        $this->finalSubmit(['heard_about' => 'other', 'heard_about_other' => str_repeat('x', 121)])->assertStatus(422);
 
-        $this->browse('POST', '/api/v1/registration/step', $this->step1(['heard_about' => 'billboard']))->assertStatus(422);
-        $this->browse('POST', '/api/v1/registration/step', $this->step1(['heard_about' => 'other', 'heard_about_other' => str_repeat('x', 121)]))->assertStatus(422);
+        // Unanswered: nothing extra is saved, the registration still goes through.
+        $this->finalSubmit()->assertOk();
+        Http::assertNotSent(fn (ClientRequest $r) => str_ends_with($r->url(), '/save-draft'));
     }
 
     public function test_heard_about_renders_from_the_endpoint_in_the_page_locale(): void

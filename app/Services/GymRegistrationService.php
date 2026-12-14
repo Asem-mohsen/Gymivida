@@ -141,7 +141,25 @@ class GymRegistrationService
 
     public function submit(array $payload = []): array
     {
-        $result = $this->client->submit($this->requireToken(), $payload);
+        $token = $this->requireToken();
+
+        // "How did you hear about Gymivida?" is asked on the last step. The platform's /submit
+        // takes only the step-3 fields, so the answer is saved on the draft first (save-draft
+        // already accepts it). A failed save must not block the registration itself.
+        $heardAbout = array_intersect_key(
+            $this->withHeardAbout($payload),
+            array_flip(['heard_about', 'heard_about_other'])
+        );
+        unset($payload['heard_about'], $payload['heard_about_other']);
+        if ($heardAbout !== []) {
+            try {
+                $this->client->saveDraft($token, $heardAbout + ['current_step' => 3]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        $result = $this->client->submit($token, $payload);
 
         if ($result['ok']) {
             Session::forget([self::SESSION_TOKEN_KEY, self::SESSION_IDEMPOTENCY_KEY]);

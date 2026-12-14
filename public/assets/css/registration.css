@@ -943,3 +943,14 @@
   display: flex;
   justify-content: center;
 }
+
+/* Question text and its "(Optional)" tag stay on one line (the label is a flex column). */
+.registration-form label .field-label {
+  display: inline;
+}
+
+.registration-form label .field-optional {
+  font-weight: 400;
+  opacity: 0.7;
+  white-space: nowrap;
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Registration;
 
+use App\Http\Requests\Registration\Concerns\HeardAboutRules;
 use App\Http\Requests\Registration\Concerns\LocalizesRegistrationAttributes;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,6 +26,7 @@ class FinalSubmitRequest extends FormRequest
             'amenities' => ['nullable', 'array'],
             'amenities.*' => ['in:personal_training,group_classes,pool,sauna,spa,cafe,parking,childcare,lockers,wifi,twentyfour_seven,crossfit'],
             'additional_info' => ['nullable', 'string', 'max:1000'],
+            ...($this->filled('heard_about') || $this->filled('heard_about_other') ? HeardAboutRules::rules() : []),
             'confirm' => ['accepted'],
         ];
     }
