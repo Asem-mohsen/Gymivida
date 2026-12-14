@@ -18,6 +18,13 @@ class GymRegistrationClient
         return $this->parse($this->client()->post('/api/v1/gym-registrations', $payload));
     }
 
+    /** Form options, e.g. data.heard_about ("How did you hear about Gymivida?"). */
+    public function registrationOptions(): array
+    {
+        // Rendered with the registration page: never hold it up for long.
+        return $this->parse($this->client()->timeout(5)->get('/api/v1/gym-registrations/options'));
+    }
+
     public function show(string $token): array
     {
         return $this->parse($this->client()->get('/api/v1/gym-registrations/' . $token));

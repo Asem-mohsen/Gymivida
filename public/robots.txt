@@ -4,10 +4,10 @@
 # results (e.g. /en/register/success) use a noindex meta tag, which crawlers
 # can only read if the page is NOT blocked here. CSS, JS, fonts and images
 # under /assets/ and /vendor/ must stay crawlable so Google can render pages.
+# /admin is not blocked for the same reason: it answers with X-Robots-Tag: noindex
+# (App\Http\Middleware\NoindexPrivatePaths), which crawlers must be able to read.
 
 User-agent: *
-Disallow: /admin
-Disallow: /filament
 Disallow: /livewire
 Disallow: /horizon
 Disallow: /telescope
@@ -16,5 +16,6 @@ Disallow: /_ignition
 Disallow: /api/
 Disallow: /locale/
 Disallow: /up
+Disallow: /out/
 
 Sitemap: https://gymivida.pyraven.com/sitemap.xml

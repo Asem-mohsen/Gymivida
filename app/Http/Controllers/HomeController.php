@@ -8,6 +8,7 @@ use App\Services\DocumentationService;
 use App\Services\FaqService;
 use App\Services\ProductService;
 use App\Services\ServiceService;
+use App\Support\UpgradeMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -22,9 +23,42 @@ class HomeController extends Controller
         protected DocumentationService $documentationService,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $locale = app()->getLocale();
+        $homeData = $this->homeData(app()->getLocale());
+
+        $allFaqs = $homeData['faqs'];
+        $freeTrialFaq = $allFaqs->first(fn ($faq) => $faq->kind === FaqKind::FreeTrial);
+        $otherFaqs = $allFaqs->filter(fn ($faq) => $faq->kind !== FaqKind::FreeTrial)->values();
+        $homeData['faqsHomePreview'] = $otherFaqs
+            ->take(3)
+            ->when($freeTrialFaq, fn ($c) => $c->push($freeTrialFaq))
+            ->take(4);
+
+        return UpgradeMode::respond($request, 'index', $homeData);
+    }
+
+    /**
+     * /{locale}/pricing: the home page's pricing section and plan comparison on their own URL.
+     */
+    public function pricing(Request $request)
+    {
+        $homeData = $this->homeData(app()->getLocale());
+
+        return UpgradeMode::respond($request, 'pricing', [
+            'products' => $homeData['products'],
+            'comparisonFeatures' => $homeData['comparisonFeatures'],
+            'averageDiscount' => $homeData['averageDiscount'],
+            'demoDocumentation' => $homeData['demoDocumentation'],
+        ]);
+    }
+
+    /**
+     * Data for the home page (and the pricing page, which shows a part of it), cached per locale.
+     * Cleared by Faq::forgetPublicCaches().
+     */
+    private function homeData(string $locale): array
+    {
         $cacheTtl = now()->addMinutes(config('app.home_page_cache_ttl', 10));
         $cacheKey = 'home_page_data_' . $locale;
 
@@ -51,15 +85,7 @@ class HomeController extends Controller
             $homeData['faqs'] = $this->faqService->getOrdered();
         }
 
-        $allFaqs = $homeData['faqs'];
-        $freeTrialFaq = $allFaqs->first(fn ($faq) => $faq->kind === FaqKind::FreeTrial);
-        $otherFaqs = $allFaqs->filter(fn ($faq) => $faq->kind !== FaqKind::FreeTrial)->values();
-        $homeData['faqsHomePreview'] = $otherFaqs
-            ->take(3)
-            ->when($freeTrialFaq, fn ($c) => $c->push($freeTrialFaq))
-            ->take(4);
-
-        return view('index', $homeData);
+        return $homeData;
     }
 
     private function calculateAverageDiscount($products)
@@ -85,16 +111,6 @@ class HomeController extends Controller
         }
 
         return $validProducts > 0 ? round($totalDiscount / $validProducts) : 0;
-    }
-
-    public function privacy()
-    {
-        return view('privacy');
-    }
-
-    public function terms()
-    {
-        return view('terms');
     }
 
     public function faqs()

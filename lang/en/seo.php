@@ -15,23 +15,44 @@ return [
         'description' => 'Answers about Gymivida gym management software: plans and pricing, the :days-day free trial, branches, bookings and how to get your gym started.',
         'description_no_trial' => 'Answers about Gymivida gym management software: plans and pricing, branches, bookings and how to get your gym started.',
     ],
+    'pricing' => [
+        'title' => 'Gymivida Pricing – Gym Management Software Plans',
+        'description' => 'Gymivida plans and prices in EGP: pay monthly or yearly. Every plan starts with a :days-day free trial and no payment upfront. Compare what each plan includes.',
+        'description_no_trial' => 'Gymivida plans and prices in EGP: pay monthly or yearly, with no payment upfront to register. Compare what each plan includes.',
+    ],
     'register' => [
         'title' => 'Register Your Gym – :days-Day Free Trial | Gymivida',
         'title_no_trial' => 'Register Your Gym | Gymivida',
-        'description' => 'Register your gym on Gymivida in five simple steps and start a :days-day free trial of our gym management system. No upfront payment required.',
-        'description_no_trial' => 'Register your gym on Gymivida in five simple steps and start managing memberships, trainers and branches from one gym management system.',
+        'description' => 'Register your gym on Gymivida in three simple steps and start a :days-day free trial of our gym management system. No upfront payment required.',
+        'description_no_trial' => 'Register your gym on Gymivida in three simple steps and start managing memberships, trainers and branches from one gym management system.',
     ],
     'demo' => [
         'title' => 'Try the Gymivida Demo – Gym Software in 2 Minutes',
         'description' => 'Explore the real Gymivida gym management dashboard with sample members, classes, attendance and revenue under your gym\'s name. No registration or payment.',
     ],
+    'legal' => [
+        'title' => 'Legal Center – Terms, Privacy & Policies | Gymivida',
+        'description' => 'All Gymivida legal documents in one place: terms of service, refund policy, privacy policy, cookie policy, data processing agreement and data retention policy.',
+    ],
     'privacy' => [
         'title' => 'Privacy Policy | Gymivida',
-        'description' => 'How Gymivida collects, uses and protects the information gyms, staff and members share while using our gym management platform.',
+        'description' => 'How Pyraven Software Solutions, the operator of Gymivida, collects, uses, shares and protects personal data, and the rights you have in Egypt and abroad.',
     ],
     'terms' => [
-        'title' => 'Terms & Conditions and Refund Policy | Gymivida',
-        'description' => 'The terms that govern the Gymivida gym management platform, including subscriptions, free trials, payments and our refund policy.',
+        'title' => 'Terms of Service and Refund Policy | Gymivida',
+        'description' => 'The terms for gyms using Gymivida: plans, free trial, billing, cancellation, refund policy, data export and marketplace payments.',
+    ],
+    'cookies' => [
+        'title' => 'Cookie Policy | Gymivida',
+        'description' => 'The cookies the Gymivida website uses, why, for how long, and how to accept or refuse analytics cookies at any time.',
+    ],
+    'data_processing' => [
+        'title' => 'Data Processing Agreement for Gyms | Gymivida',
+        'description' => 'How Gymivida processes gym member data on behalf of gyms, our security measures and the list of subprocessors.',
+    ],
+    'data_retention' => [
+        'title' => 'Data Retention, Deletion and Export Policy | Gymivida',
+        'description' => 'How long Gymivida keeps data, how to delete an account, and how gym owners receive a full Excel export of their gym data.',
     ],
     'compare' => [
         'title' => 'Compare Gymivida – Gym Software vs Spreadsheets & More',

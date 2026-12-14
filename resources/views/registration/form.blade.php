@@ -11,9 +11,10 @@
 @section('content')
 @php
   $r = $registration ?? [];
-  $currentStep = (int) ($r['current_step'] ?? 1);
-  if ($currentStep < 1) $currentStep = 1;
-  if ($currentStep > 5) $currentStep = 5;
+  // 3-step form. Drafts saved under the old 5-step form can have current_step 3–6
+  // (their media and social links are on step 2 now), so resume them on the last step.
+  $totalSteps = 3;
+  $currentStep = max(1, min((int) ($r['current_step'] ?? 1), $totalSteps));
   $selectedProduct = collect($products)->firstWhere('id', $selectedPlanId);
   $trialDays = (int) (data_get($selectedProduct, 'trial_period_days') ?: collect($products)->max('trial_period_days') ?: 0);
   $socialProviders = $socialProviders ?? [];
@@ -64,8 +65,8 @@
       </div>
     @endif
 
-    <div class="registration-progress" role="navigation" aria-label="{{ __('registration.progress', ['current' => $currentStep, 'total' => 5]) }}">
-      @foreach([1 => 'step_owner', 2 => 'step_gym', 3 => 'step_media', 4 => 'step_social', 5 => 'step_more'] as $num => $label)
+    <div class="registration-progress" role="navigation" aria-label="{{ __('registration.progress', ['current' => $currentStep, 'total' => $totalSteps]) }}">
+      @foreach([1 => 'step_owner', 2 => 'step_gym', 3 => 'step_more'] as $num => $label)
         <button type="button" class="progress-step {{ $currentStep === $num ? 'is-active' : '' }} {{ $currentStep > $num ? 'is-done' : '' }}" data-goto="{{ $num }}" {{ $currentStep >= $num ? '' : 'disabled' }}>
           <span class="progress-index">{{ $num }}</span>
           <span class="progress-label">{{ __('registration.'.$label) }}</span>
@@ -146,6 +147,23 @@
               <option value="female" @selected(($r['owner_gender'] ?? '') === 'female')>{{ __('registration.female') }}</option>
             </select>
           </label>
+          @if(!empty($heardAbout))
+            @php
+              $heardAboutValue = $r['heard_about'] ?? '';
+              $heardAboutDetails = collect($heardAbout['options'])->where('has_details', true)->pluck('value')->all();
+            @endphp
+            <label>{{ $heardAbout['question'][$locale] ?? $heardAbout['question']['en'] }} <small class="field-optional">({{ __('registration.optional') }})</small>
+              <select name="heard_about" id="heard_about" data-details-values='@json($heardAboutDetails)'>
+                <option value="">—</option>
+                @foreach($heardAbout['options'] as $option)
+                  <option value="{{ $option['value'] }}" @selected($heardAboutValue === $option['value'])>{{ $option['label'][$locale] ?? $option['label']['en'] }}</option>
+                @endforeach
+              </select>
+            </label>
+            <label id="heard_about_other_field" @unless(in_array($heardAboutValue, $heardAboutDetails, true)) hidden @endunless>{{ $heardAbout['other_label'][$locale] ?? $heardAbout['other_label']['en'] }}
+              <input type="text" name="heard_about_other" id="heard_about_other" maxlength="{{ $heardAbout['other_max_length'] }}" value="{{ $r['heard_about_other'] ?? '' }}" @unless(in_array($heardAboutValue, $heardAboutDetails, true)) disabled @endunless>
+            </label>
+          @endif
           @unless($social)
           <label>{{ __('registration.password') }}{{ empty($r['has_password']) ? ' *' : '' }}
             <span class="password-field">
@@ -182,43 +200,28 @@
           <label>{{ __('registration.gym_name_ar') }}
             <input type="text" name="gym_name[ar]" value="{{ $r['gym_name']['ar'] ?? '' }}" dir="rtl">
           </label>
-          <label>{{ __('registration.slug') }}
-            <input type="text" name="slug" id="slug_field" value="{{ $r['slug'] ?? '' }}" readonly>
-            <small>{{ __('registration.slug_help') }}</small>
-          </label>
-          <label>{{ __('registration.size') }} *
-            <select name="size" required>
-              <option value="">—</option>
-              @foreach(['1-10','10-50','50-100','100-1000'] as $size)
-                <option value="{{ $size }}" @selected(($r['size'] ?? '') === $size)>{{ $size }}</option>
-              @endforeach
-            </select>
-          </label>
+          {{-- Generated from the English gym name in registration.js; not shown to owners. --}}
+          <input type="hidden" name="slug" id="slug_field" value="{{ $r['slug'] ?? '' }}">
           <label>{{ __('registration.city') }} *
             <input type="text" name="city" value="{{ $r['city'] ?? 'Cairo' }}" required>
           </label>
           <label>{{ __('registration.country') }} *
             <input type="text" name="country" value="{{ $r['country'] ?? 'Egypt' }}" required>
           </label>
-          <label>{{ __('registration.contact_email') }} *
-            <input type="email" name="contact_email" value="{{ $r['contact_email'] ?? '' }}" required>
+          <label>{{ __('registration.contact_email') }}
+            <input type="email" name="contact_email" value="{{ $r['contact_email'] ?? '' }}">
+            <small>{{ __('registration.contact_email_help') }}</small>
           </label>
           <label>{{ __('registration.phone') }} *
             <input type="tel" name="phone" value="{{ $r['phone'] ?? '' }}" required>
           </label>
+          <label>{{ __('registration.address_en') }} *
+            <textarea name="address[en]" rows="2" required>{{ $r['address']['en'] ?? '' }}</textarea>
+          </label>
+          <label>{{ __('registration.address_ar') }}
+            <textarea name="address[ar]" rows="2" dir="rtl">{{ $r['address']['ar'] ?? '' }}</textarea>
+          </label>
         </div>
-        <label class="full">{{ __('registration.address_en') }} *
-          <textarea name="address[en]" rows="2" required>{{ $r['address']['en'] ?? '' }}</textarea>
-        </label>
-        <label class="full">{{ __('registration.address_ar') }}
-          <textarea name="address[ar]" rows="2" dir="rtl">{{ $r['address']['ar'] ?? '' }}</textarea>
-        </label>
-        <label class="full">{{ __('registration.description_en') }}
-          <textarea name="description[en]" rows="3">{{ $r['description']['en'] ?? '' }}</textarea>
-        </label>
-        <label class="full">{{ __('registration.description_ar') }}
-          <textarea name="description[ar]" rows="3" dir="rtl">{{ $r['description']['ar'] ?? '' }}</textarea>
-        </label>
 
         <div class="billing-cycle-row">
           <div class="billing-toggle" role="group" aria-label="{{ __('registration.billing_cycle') }}">
@@ -241,85 +244,59 @@
                 data-monthly="{{ $product['monthly_price'] }}"
                 data-yearly="{{ $product['yearly_price'] }}"
                 data-currency="{{ $product['currency'] }}"
+                data-currency-label="{{ \App\Support\Money::label($product['currency']) }}"
                 data-trial-days="{{ $product['trial_period_days'] }}"
                 @checked((string)($selectedPlanId ?? '') === (string)$product['id'])>
               <span class="plan-card-body">
                 <strong>{{ $product['name'] }}</strong>
                 <span class="plan-price" data-plan-id="{{ $product['id'] }}">
-                  {{ $product['currency'] }}{{ number_format($billingCycle === 'yearly' ? $product['yearly_price'] : $product['monthly_price'], 0) }}
+                  {{ \App\Support\Money::format($billingCycle === 'yearly' ? $product['yearly_price'] : $product['monthly_price'], $product['currency']) }}
                 </span>
               </span>
             </label>
           @endforeach
         </div>
+
+        {{-- Media: every image is optional; without a logo the platform makes one from the gym's initials. --}}
+        <fieldset class="option-panel">
+          <legend>{{ __('registration.media_section') }}</legend>
+          <div class="media-grid media-grid--single">
+            @include('registration.partials.media-card', [
+              'type' => 'gym_logo',
+              'note' => __('registration.gym_logo_optional_note'),
+              'describedBy' => 'gym-logo-note',
+            ])
+          </div>
+          @php $hasSecondaryMedia = collect(['email_logo', 'footer_logo', 'favicon'])->contains(fn ($t) => !empty($r['media'][$t]['url'])); @endphp
+          <details class="media-more" @if($hasSecondaryMedia) open @endif>
+            <summary>{{ __('registration.more_images') }}</summary>
+            <div class="media-grid">
+              @foreach(['email_logo', 'footer_logo', 'favicon'] as $type)
+                @include('registration.partials.media-card', ['type' => $type])
+              @endforeach
+            </div>
+          </details>
+        </fieldset>
+
+        <fieldset class="option-panel">
+          <legend>{{ __('registration.social_section') }}</legend>
+          <p class="option-panel-hint">{{ __('registration.social_section_hint') }}</p>
+          <div class="field-grid">
+            <label>{{ __('registration.facebook_url') }}
+              <input type="url" name="facebook_url" value="{{ $r['facebook_url'] ?? '' }}" placeholder="https://facebook.com/…" inputmode="url" autocomplete="url" dir="ltr">
+            </label>
+            <label>{{ __('registration.instagram_url') }}
+              <input type="url" name="instagram_url" value="{{ $r['instagram_url'] ?? '' }}" placeholder="https://instagram.com/…" inputmode="url" autocomplete="url" dir="ltr">
+            </label>
+            <label>{{ __('registration.x_url') }}
+              <input type="url" name="x_url" value="{{ $r['x_url'] ?? '' }}" placeholder="https://x.com/…" inputmode="url" autocomplete="url" dir="ltr">
+            </label>
+          </div>
+        </fieldset>
       </fieldset>
 
       {{-- Step 3 --}}
       <fieldset class="registration-step" data-step="3" @if($currentStep !== 3) hidden @endif>
-        <legend>{{ __('registration.step_media') }}</legend>
-        <div class="media-grid">
-          @foreach([
-            'gym_logo' => true,
-            'email_logo' => false,
-            'footer_logo' => false,
-            'favicon' => false,
-          ] as $type => $required)
-            @php $hasPreview = !empty($r['media'][$type]['url']); @endphp
-            <div class="media-card {{ $hasPreview ? 'has-file' : '' }}" data-media-card="{{ $type }}">
-              <div class="media-card-head">
-                <div>
-                  <strong>{{ __('registration.'.$type) }}</strong>
-                  <span class="media-badge {{ $required ? 'is-required' : 'is-optional' }}">
-                    {{ $required ? __('registration.required') : __('registration.optional') }}
-                  </span>
-                </div>
-                <p>{{ __('registration.'.$type.'_hint') }}</p>
-              </div>
-              <label class="media-dropzone" for="media-input-{{ $type }}">
-                <input
-                  id="media-input-{{ $type }}"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  data-media-type="{{ $type }}"
-                >
-                <div class="media-dropzone-empty" @if($hasPreview) hidden @endif>
-                  <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                  <span class="media-drop-title">{{ __('registration.media_drop_title') }}</span>
-                  <span class="media-drop-hint">{{ __('registration.media_drop_hint') }}</span>
-                </div>
-                <div class="media-preview" id="preview-{{ $type }}" @if(!$hasPreview) hidden @endif>
-                  @if($hasPreview)
-                    <img src="{{ $r['media'][$type]['url'] }}" alt="{{ $type }}">
-                  @endif
-                </div>
-                <span class="media-status" data-media-status="{{ $type }}" hidden></span>
-              </label>
-              <button type="button" class="media-replace-btn" data-media-replace="{{ $type }}" @if(!$hasPreview) hidden @endif>
-                {{ __('registration.media_replace') }}
-              </button>
-            </div>
-          @endforeach
-        </div>
-      </fieldset>
-
-      {{-- Step 4 --}}
-      <fieldset class="registration-step" data-step="4" @if($currentStep !== 4) hidden @endif>
-        <legend>{{ __('registration.step_social') }}</legend>
-        <div class="field-grid">
-          <label>{{ __('registration.facebook_url') }}
-            <input type="url" name="facebook_url" value="{{ $r['facebook_url'] ?? '' }}" placeholder="https://">
-          </label>
-          <label>{{ __('registration.instagram_url') }}
-            <input type="url" name="instagram_url" value="{{ $r['instagram_url'] ?? '' }}" placeholder="https://">
-          </label>
-          <label>{{ __('registration.x_url') }}
-            <input type="url" name="x_url" value="{{ $r['x_url'] ?? '' }}" placeholder="https://">
-          </label>
-        </div>
-      </fieldset>
-
-      {{-- Step 5 --}}
-      <fieldset class="registration-step" data-step="5" @if($currentStep !== 5) hidden @endif>
         <legend>{{ __('registration.step_more') }}</legend>
         <label class="full">{{ __('registration.gym_type') }}
           <select name="gym_type">
@@ -395,7 +372,12 @@
           <p>{{ __('registration.review_hint') }}</p>
           <label class="confirm-row">
             <input type="checkbox" name="confirm" value="1" required>
-            <span>{{ __('registration.confirm_submit') }}</span>
+            {{-- Legal links open in a new tab so the half-filled form is kept. --}}
+            <span>{{ __('registration.confirm_submit') }}
+              {!! __('registration.confirm_legal', [
+                'terms' => '<a href="'.e(route('terms', ['locale' => $locale])).'" target="_blank" rel="noopener">'.e(__('registration.terms_link')).'</a>',
+                'privacy' => '<a href="'.e(route('privacy', ['locale' => $locale])).'" target="_blank" rel="noopener">'.e(__('registration.privacy_link')).'</a>',
+              ]) !!}</span>
           </label>
         </div>
       </fieldset>
@@ -403,7 +385,7 @@
       <div class="registration-actions">
         <button type="button" class="btn-secondary" id="btn-prev" @if($currentStep <= 1) hidden @endif>{{ __('registration.previous') }}</button>
         <button type="button" class="btn-ghost" id="btn-draft">{{ __('registration.save_draft') }}</button>
-        <button type="button" class="btn-primary" id="btn-next">{{ $currentStep >= 5 ? __('registration.submit') : __('registration.next') }}</button>
+        <button type="button" class="btn-primary" id="btn-next">{{ $currentStep >= $totalSteps ? __('registration.submit') : __('registration.next') }}</button>
       </div>
     </form>
 
@@ -428,7 +410,7 @@
 window.GymRegistration = {
   locale: @json($locale),
   currentStep: {{ $currentStep }},
-  hasGymLogo: @json(!empty($r['media']['gym_logo']['url'])),
+  totalSteps: {{ $totalSteps }},
   // Google/Facebook sign-up result, shown as a toast on load.
   socialError: @json(session('social_error')),
   socialSuccess: @json(session('social_success')),
@@ -457,7 +439,7 @@ window.GymRegistration = {
     socialUnlinkFailed: @json(__('registration.social_unlink_failed')),
     mediaUploading: @json(__('registration.media_uploading')),
     mediaUploaded: @json(__('registration.media_uploaded')),
-    gymLogoRequired: @json(__('registration.gym_logo_required')),
+    invalidUrl: @json(__('registration.invalid_url')),
     selectPlanRequired: @json(__('registration.select_plan_required')),
     requiredField: @json(__('registration.field_required')),
     successTitle: @json(__('common.success')),

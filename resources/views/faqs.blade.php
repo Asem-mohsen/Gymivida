@@ -28,7 +28,7 @@
             @if($faqs->isEmpty())
               <p class="text-center text-muted faq-page-empty">{{ __('faq.section_description') }}</p>
             @else
-              <x-faq-accordion :faqs="$faqs" :products="$products" accordion-id="faqPageAccordion" />
+              <x-faq-accordion :faqs="$faqs" :products="$products" accordion-id="faqPageAccordion" :heading-level="2" />
             @endif
           </div>
         </div>

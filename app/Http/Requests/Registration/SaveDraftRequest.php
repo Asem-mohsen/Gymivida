@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Registration;
 
+use App\Http\Requests\Registration\Concerns\HeardAboutRules;
 use App\Http\Requests\Registration\Concerns\LocalizesRegistrationAttributes;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -19,7 +20,7 @@ class SaveDraftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_step' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'current_step' => ['nullable', 'integer', 'min:1', 'max:3'],
             'owner_name' => ['nullable', 'string', 'max:255'],
             'owner_email' => ['nullable', 'email', 'max:255'],
             'owner_phone' => ['nullable', 'string', 'max:50'],
@@ -48,6 +49,7 @@ class SaveDraftRequest extends FormRequest
             'target_audience' => ['nullable', 'array'],
             'amenities' => ['nullable', 'array'],
             'additional_info' => ['nullable', 'string', 'max:1000'],
+            ...HeardAboutRules::rules(),
         ];
     }
 

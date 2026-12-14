@@ -35,7 +35,7 @@
 
 .registration-progress {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
   margin-bottom: 1.75rem;
 }
@@ -308,6 +308,33 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+}
+
+.media-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.75rem;
+}
+
+.media-note {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--default-color), transparent 15%);
+}
+
+.media-more {
+  margin-top: 1rem;
+}
+
+.media-more > summary {
+  cursor: pointer;
+  font-family: var(--heading-font);
+  font-weight: 600;
+  color: var(--heading-color);
+  padding: 0.35rem 0;
+}
+
+.media-more[open] > summary {
+  margin-bottom: 0.75rem;
 }
 
 .media-card {
@@ -715,7 +742,6 @@
 
 @media (max-width: 767px) {
   .field-grid,
-  .registration-progress,
   .media-grid {
     grid-template-columns: 1fr;
   }

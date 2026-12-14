@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\DemoService;
 use App\Services\GymRegistrationService;
+use App\Services\HeardAboutOptions;
 use App\Services\SocialRegistrationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,6 +17,7 @@ class RegistrationController extends Controller
         protected GymRegistrationService $registrationService,
         protected SocialRegistrationService $socialRegistration,
         protected DemoService $demo,
+        protected HeardAboutOptions $heardAbout,
     ) {}
 
     public function show(Request $request, string $locale): View
@@ -77,6 +79,8 @@ class RegistrationController extends Controller
             'socialProviders' => $this->socialRegistration->providers(),
             'fromDemo' => $fromDemo,
             'demoPrefilled' => $demoPrefilled,
+            // null = platform unreachable: the optional question is not shown.
+            'heardAbout' => $this->heardAbout->get(),
         ]);
     }
 

@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Company legal documents (contain personal ID data) must never be committed or served
+/*.pdf

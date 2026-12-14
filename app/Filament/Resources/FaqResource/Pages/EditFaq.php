@@ -29,7 +29,7 @@ class EditFaq extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if (($data['kind'] ?? null) === FaqKind::FreeTrial->value) {
+        if (FaqKind::tryFrom((string) ($data['kind'] ?? ''))?->isGenerated()) {
             $data['answer_en'] = null;
             $data['answer_ar'] = null;
             $data['documentation_type'] = null;

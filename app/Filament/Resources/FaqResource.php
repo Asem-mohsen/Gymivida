@@ -42,6 +42,7 @@ class FaqResource extends Resource
                             ->options([
                                 FaqKind::Static->value => 'Static (use the answers below)',
                                 FaqKind::FreeTrial->value => 'Free trial (answer is built from each product’s trial days)',
+                                FaqKind::Pricing->value => 'Pricing (answer is built from each product’s prices and branch limit)',
                             ])
                             ->required()
                             ->default(FaqKind::Static->value)
@@ -74,7 +75,7 @@ class FaqResource extends Resource
                                     ->columnSpanFull()
                                     ->visible(fn (Get $get) => $get('kind') === FaqKind::Static->value)
                                     ->required(fn (Get $get) => $get('kind') === FaqKind::Static->value)
-                                    ->helperText('For “Static” only. For “Free trial”, answers are generated from products.'),
+                                    ->helperText('For “Static” only. For “Free trial” and “Pricing”, answers are generated from products.'),
                             ]),
                         Forms\Components\Tabs\Tab::make('Arabic')
                             ->schema([
@@ -89,7 +90,7 @@ class FaqResource extends Resource
                                     ->columnSpanFull()
                                     ->visible(fn (Get $get) => $get('kind') === FaqKind::Static->value)
                                     ->required(fn (Get $get) => $get('kind') === FaqKind::Static->value)
-                                    ->helperText('للأسئلة الثابتة فقط. سؤال التجربة المجانية يُملأ تلقائياً من المنتجات.'),
+                                    ->helperText('للأسئلة الثابتة فقط. سؤالا التجربة المجانية والأسعار يُملآن تلقائياً من المنتجات.'),
                             ]),
                     ])
                     ->columnSpanFull(),
@@ -109,16 +110,12 @@ class FaqResource extends Resource
                     ->formatStateUsing(function ($state) {
                         $k = $state instanceof FaqKind ? $state : FaqKind::tryFrom($state);
 
-                        return match ($k) {
-                            FaqKind::FreeTrial => 'Free trial',
-                            FaqKind::Static => 'Static',
-                            default => (string) $state,
-                        };
+                        return $k?->label() ?? (string) $state;
                     })
                     ->color(function ($state) {
                         $k = $state instanceof FaqKind ? $state : FaqKind::tryFrom($state);
 
-                        return $k === FaqKind::FreeTrial ? 'success' : 'gray';
+                        return $k?->isGenerated() ? 'success' : 'gray';
                     }),
                 Tables\Columns\TextColumn::make('question_en')
                     ->label('Question (EN)')
@@ -151,6 +148,7 @@ class FaqResource extends Resource
                     ->options([
                         FaqKind::Static->value => 'Static',
                         FaqKind::FreeTrial->value => 'Free trial',
+                        FaqKind::Pricing->value => 'Pricing',
                     ])
                     ->native(false),
             ])

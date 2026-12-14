@@ -43,7 +43,9 @@ class Documentation extends Model
     }
 
     /**
-     * Download URL for this documentation (includes locale for language-aware PDFs).
+     * Download URL for this documentation, in the language of the page that shows it:
+     * /ar pages link to ?locale=ar even when only the English PDF exists (getByType falls
+     * back to it), so the Arabic PDF is served as soon as it is uploaded.
      */
     public function getFileUrlAttribute(): ?string
     {
@@ -55,9 +57,7 @@ class Documentation extends Model
             ? $this->type->value
             : (string) $this->type;
 
-        $locale = $this->locale instanceof AppLocale
-            ? $this->locale->value
-            : AppLocale::normalize($this->locale)->value;
+        $locale = AppLocale::normalize(app()->getLocale())->value;
 
         return route('download.documentation', [
             'type' => $type,

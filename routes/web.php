@@ -3,16 +3,25 @@
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OutboundController;
 use App\Http\Controllers\RegistrationApiController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SocialRegistrationController;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root to default locale
-Route::get('/', function () {
-    return redirect('/' . config('app.fallback_locale', 'en'), 301);
+// Redirect root to default locale, keeping the query string (UTMs / click IDs for GA4).
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    $query = (string) $request->server('QUERY_STRING');
+
+    return redirect('/' . config('app.fallback_locale', 'en') . ($query ? '?' . $query : ''), 301);
 });
+
+// Links to gymivida.com: adds this visitor's signed touches (?gv_at=) at click time.
+Route::get('/out/gymivida', [OutboundController::class, 'gymivida'])
+    ->middleware('throttle:60,1')
+    ->name('out.gymivida');
 
 // Locale switcher route
 Route::post('/locale/switch', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -51,9 +60,17 @@ Route::post('/api/v1/registration/social/unlink', [SocialRegistrationController:
 // Localized routes
 Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
-    Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
-    Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
+    // Legal documents (text: resources/legal/*.md, registry: App\Support\LegalDocuments)
+    Route::get('/terms', [LegalController::class, 'terms'])->name('terms');
+    Route::get('/privacy', [LegalController::class, 'privacy'])->name('privacy');
+    Route::prefix('legal')->controller(LegalController::class)->group(function () {
+        Route::get('/', 'index')->name('legal.index');
+        Route::get('/cookies', 'cookies')->name('legal.cookies');
+        Route::get('/data-processing', 'dataProcessing')->name('legal.data_processing');
+        Route::get('/data-retention', 'dataRetention')->name('legal.data_retention');
+    });
     Route::get('/faq', [HomeController::class, 'faqs'])->name('faqs');
+    Route::get('/pricing', [HomeController::class, 'pricing'])->name('pricing');
 
     // Comparison pages (rows: Filament → Comparison Rows; copy: lang/*/compare.php)
     Route::prefix('compare')->controller(CompareController::class)->group(function () {

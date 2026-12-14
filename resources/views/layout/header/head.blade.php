@@ -87,7 +87,8 @@
             array_push($schemaGraph, ...$seoService->extraSchema($seoPage, $currentLocale));
         }
 
-        if ($seoPage === 'home') {
+        // Home and /pricing show the plans: describe the software with its real prices.
+        if (in_array($seoPage, ['home', 'pricing'], true)) {
             $software = [
                 '@type' => 'SoftwareApplication',
                 '@id' => url('/') . '#software',
@@ -116,7 +117,7 @@
                             'priceCurrency' => $p->currency,
                             'unitCode' => 'MON',
                         ],
-                        'url' => $homeUrl . '#pricing',
+                        'url' => route('pricing', ['locale' => $currentLocale]),
                     ])->values()->all();
             }
             $schemaGraph[] = $software;
@@ -230,18 +231,88 @@
     <link href="{{ \App\Support\Asset::url('assets/css/main.css') }}" rel="stylesheet">
     @stack('styles')
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PFHL9QBPBY"></script>
+    @php
+        $ga4Id = \App\Support\Marketing\TagConfig::ga4Id();
+        // 30-day overlap with the old property: TagConfig drops it after GA4_LEGACY_UNTIL.
+        // Then remove GA4_LEGACY_MEASUREMENT_ID / GA4_LEGACY_UNTIL from the env and the code.
+        $legacyGa4Id = \App\Support\Marketing\TagConfig::legacyGa4Id();
+        $metaPixelId = \App\Support\Marketing\TagConfig::metaPixelId();
+    @endphp
+    <!-- Consent Mode v2: everything denied until the visitor chooses (cookie banner, gv_consent) -->
     <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-PFHL9QBPBY');
-
-    // Conversion events (see public/assets/js/analytics-events.js). Safe if gtag is blocked.
-    window.gvTrack = function (name, params) {
-        try { gtag('event', name, Object.assign({ page_language: @json($currentLocale) }, params || {})); } catch (e) {}
+    gtag('consent', 'default', {
+        analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+        wait_for_update: 500
+    });
+    // gv_consent: {"v":1,"analytics":bool,"marketing":bool,"ts":ms}; the old banner stored
+    // "granted"/"denied" (analytics only). Shared with assets/js/cookie-consent.js.
+    window.gvConsent = {
+        read: function () {
+            var m = document.cookie.match(/(?:^|; )gv_consent=([^;]*)/);
+            if (!m) return null;
+            var raw;
+            try { raw = decodeURIComponent(m[1]); } catch (e) { return null; }
+            if (raw === 'granted') return { analytics: true, marketing: false, legacy: true };
+            if (raw === 'denied') return { analytics: false, marketing: false, legacy: true };
+            try {
+                var c = JSON.parse(raw);
+                if (c && c.v === 1 && typeof c.analytics === 'boolean' && typeof c.marketing === 'boolean') {
+                    return { analytics: c.analytics, marketing: c.analytics && c.marketing, legacy: false };
+                }
+            } catch (e) {}
+            return null;
+        },
+        signals: function (c) {
+            var ads = c && c.marketing ? 'granted' : 'denied';
+            return {
+                analytics_storage: c && c.analytics ? 'granted' : 'denied',
+                ad_storage: ads, ad_user_data: ads, ad_personalization: ads
+            };
+        }
     };
+    (function () {
+        var c = window.gvConsent.read();
+        if (c) gtag('consent', 'update', window.gvConsent.signals(c));
+    })();
+    window.gvTagConfig = { ga4: @json($ga4Id), legacy: @json($legacyGa4Id), lang: @json($currentLocale) };
     </script>
+
+    @if($ga4Id || $legacyGa4Id)
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4Id ?? $legacyGa4Id }}"></script>
+    <script>
+    gtag('js', new Date());
+    @if($ga4Id)
+    gtag('config', @json($ga4Id), { linker: { domains: @json(\App\Support\Marketing\TagConfig::linkerDomains()) } });
+    @endif
+    @if($legacyGa4Id)
+    // Old property, one page_view per page during the overlap (until GA4_LEGACY_UNTIL).
+    gtag('config', @json($legacyGa4Id));
+    @endif
+    </script>
+    @endif
+    {{-- window.gvTrack / gvMetaTrack and the /out/ link linker (see the file for the rules). --}}
+    <script>{!! file_get_contents(public_path('assets/js/gv-track.js')) !!}</script>
+
+    @if($metaPixelId)
+    <!-- Meta Pixel: loads only after the visitor chooses "Analytics + marketing". No advanced matching. -->
+    <script>
+    window.gvLoadMetaPixel = function () {
+        if (window.fbq) return;
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', @json($metaPixelId));
+        fbq('track', 'PageView');
+    };
+    (function () {
+        var c = window.gvConsent.read();
+        if (c && c.marketing && !c.legacy) window.gvLoadMetaPixel();
+    })();
+    </script>
+    @endif
 </head>

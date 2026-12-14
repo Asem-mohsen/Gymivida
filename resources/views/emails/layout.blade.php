@@ -137,6 +137,12 @@
                                         &copy; {{ date('Y') }} {{ $gymName ?? __('mail.brand') }}. {{ __('mail.all_rights_reserved') }}
                                     </td>
                                 </tr>
+                                <tr>
+                                    <td align="center" style="font-size: 11px; line-height: 1.5; color: #999999; padding-top: 4px;">
+                                        {{ __('mail.operator') }}
+                                        <a href="{{ route('privacy', ['locale' => app()->getLocale() === 'ar' ? 'ar' : 'en']) }}" style="color: #999999;">{{ __('legal.privacy_link') }}</a>
+                                    </td>
+                                </tr>
                             </table>
                         </td>
                     </tr>
