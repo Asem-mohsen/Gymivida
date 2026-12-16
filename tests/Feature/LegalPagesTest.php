@@ -113,6 +113,22 @@ class LegalPagesTest extends TestCase
 
     public function test_contact_and_demo_forms_link_to_the_privacy_policy(): void
     {
+        // The demo form (and its notice) renders only when the platform's options load: fake
+        // them so the test doesn't depend on gymivida.com being reachable.
+        config([
+            'services.gym_platform.url' => 'https://gym-platform.test',
+            'services.gym_platform.api_key' => 'test-key',
+            'services.gym_platform.demo.url' => null,
+            'services.gym_platform.demo.api_key' => null,
+        ]);
+        \Illuminate\Support\Facades\Http::fake([
+            'gym-platform.test/api/v1/demo-sessions/options' => \Illuminate\Support\Facades\Http::response(['success' => true, 'data' => [
+                'countries' => [['code' => 'EG', 'name' => ['en' => 'Egypt', 'ar' => 'مصر'], 'currency' => 'EGP']],
+                'trial_days' => 60,
+                'session_hours' => 24,
+            ]]),
+        ]);
+
         foreach (['en', 'ar'] as $locale) {
             $privacy = 'href="'.route('privacy', ['locale' => $locale]).'"';
 
