@@ -159,6 +159,12 @@ class GymRegistrationService
             }
         }
 
+        // attribution + consent on /submit too, once gymivida.com confirms /submit accepts
+        // them (ATTRIBUTION_ON_SUBMIT, off by default). The draft calls always carry them.
+        if (config('services.marketing.attribution_on_submit')) {
+            $payload += $this->attribution->forApi();
+        }
+
         $result = $this->client->submit($token, $payload);
 
         if ($result['ok']) {

@@ -8,13 +8,19 @@ namespace App\Support\Marketing;
  * Cross-domain hand-off token (?gv_at=), shared format with gymivida.com:
  *   payload = base64url(JSON {v: 1, iat: <unix seconds>, ft: <first touch>, lt: <last touch>})
  *   token   = payload . "." . base64url(HMAC-SHA256(payload, ATTRIBUTION_LINK_SECRET))
- * Touches only: no browser IDs, no consent, nothing personal. Valid for one hour.
+ * Touches only: no browser IDs, no consent, nothing personal.
+ *
+ * Rejected (no error, the token is just ignored): empty secret, longer than 4096 characters,
+ * not exactly two parts, bad signature (hash_equals), invalid JSON, v !== 1 or a non-integer
+ * iat, iat more than 300 s in the future or older than ATTRIBUTION_LINK_TTL (default 3600 s).
  */
 final class AttributionToken
 {
     public const QUERY_PARAM = 'gv_at';
-    public const MAX_AGE_SECONDS = 3600;
-    private const MAX_LENGTH = 8192;
+    public const DEFAULT_TTL_SECONDS = 3600;
+    public const MAX_LENGTH = 4096;
+    /** Clock skew allowed between the two servers. */
+    public const MAX_FUTURE_SECONDS = 300;
 
     public static function sign(array $state, string $secret, ?int $now = null): ?string
     {
@@ -33,10 +39,11 @@ final class AttributionToken
     }
 
     /**
+     * @param  int|null  $ttl  seconds a token stays valid (AttributionToken::ttl()); null = 3600
      * @return array{ft: ?array, lt: ?array}|null the token's touches (re-validated), or null
-     *         if the signature is bad, the token is older than an hour, or it is malformed
+     *         if it is rejected (see the class comment) or carries no touch
      */
-    public static function verify(mixed $token, string $secret, ?int $now = null): ?array
+    public static function verify(mixed $token, string $secret, ?int $now = null, ?int $ttl = null): ?array
     {
         if ($secret === '' || ! is_string($token) || strlen($token) > self::MAX_LENGTH
             || ! preg_match('/^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/', $token, $m)) {
@@ -54,8 +61,7 @@ final class AttributionToken
         }
 
         $age = ($now ?? time()) - $data['iat'];
-        // A minute of clock skew between the two servers is fine.
-        if ($age > self::MAX_AGE_SECONDS || $age < -60) {
+        if ($age > ($ttl ?? self::DEFAULT_TTL_SECONDS) || $age < -self::MAX_FUTURE_SECONDS) {
             return null;
         }
 
@@ -63,6 +69,14 @@ final class AttributionToken
         $lt = Attribution::sanitizeTouch($data['lt'] ?? null);
 
         return $ft === null && $lt === null ? null : ['ft' => $ft, 'lt' => $lt];
+    }
+
+    /** ATTRIBUTION_LINK_TTL, or the default when it isn't a positive number. */
+    public static function ttl(): int
+    {
+        $ttl = config('services.marketing.attribution_link_ttl');
+
+        return is_numeric($ttl) && (int) $ttl > 0 ? (int) $ttl : self::DEFAULT_TTL_SECONDS;
     }
 
     private static function b64url(string $bytes): string

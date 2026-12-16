@@ -553,6 +553,208 @@ class MarketingAttributionTest extends TestCase
         $this->assertNull($this->gvAttr());
     }
 
+    // ---- gv_at hand-off from gymivida.com (spec: docs in the PR / AttributionToken) ----
+
+    private function handOffTouch(string $campaign, string $capturedAt, array $extra = []): array
+    {
+        return array_merge([
+            'source' => 'google', 'medium' => 'cpc', 'campaign' => $campaign, 'content' => null, 'term' => null,
+            'gclid' => null, 'gbraid' => null, 'wbraid' => null, 'fbclid' => null,
+            'landing_page' => '/en', 'referrer' => 'https://www.google.com', 'captured_at' => $capturedAt,
+        ], $extra);
+    }
+
+    /** A token as gymivida.com builds it: base64url(JSON).base64url(raw HMAC-SHA256), no padding. */
+    private function handOffToken(?array $ft, ?array $lt, ?int $iat = null, string $secret = self::SECRET, ?array $json = null): string
+    {
+        $b64url = fn (string $bytes) => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+        $payload = $b64url(json_encode($json ?? ['v' => 1, 'iat' => $iat ?? time(), 'ft' => $ft, 'lt' => $lt], JSON_UNESCAPED_SLASHES));
+
+        return $payload . '.' . $b64url(hash_hmac('sha256', $payload, $secret, true));
+    }
+
+    private function defaultHandOff(): string
+    {
+        return $this->handOffToken(
+            $this->handOffTouch('gv_first', now()->subDays(3)->utc()->format('Y-m-d\TH:i:s\Z'), ['gclid' => 'GCLID_FT']),
+            $this->handOffTouch('gv_last', now()->subHour()->utc()->format('Y-m-d\TH:i:s\Z'), ['source' => 'facebook', 'medium' => 'paid_social', 'fbclid' => 'FBCLID_LT', 'gclid' => null]),
+        );
+    }
+
+    public function test_gv_at_signed_token_is_merged_and_sent_with_demo_and_every_registration_call(): void
+    {
+        config(['services.marketing.attribution_on_submit' => true]);
+        $this->browserCookies(['gv_consent' => self::MARKETING]);
+
+        $this->visit('/en/pricing?gv_at=' . $this->defaultHandOff(), 'https://gymivida.test/en')
+            ->assertStatus(302)
+            ->assertRedirect('https://gymivida.pyraven.com/en/pricing');
+        $this->visit('/en/pricing')->assertOk();
+
+        $this->assertSame('gv_first', $this->gvAttr()['first_touch']['campaign']);
+        $this->assertSame('gv_last', $this->gvAttr()['last_touch']['campaign']);
+
+        $this->createDemo()->assertOk();
+        $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1'])->assertOk();
+        $this->browse('POST', '/api/v1/registration/draft', $this->step1())->assertOk();
+        $this->browse('POST', '/api/v1/registration/step', $this->step1())->assertOk();
+        $this->finalSubmit(['gym_type' => 'mixed'])->assertOk();
+
+        foreach (['/api/v1/demo-sessions', '/api/v1/gym-registrations', '/save-draft', '/submit-step', '/submit'] as $call) {
+            $attribution = $this->sentTo($call)->data()['attribution'] ?? null;
+            $this->assertIsArray($attribution, "{$call} carries attribution");
+            $this->assertSame(['gv_first', 'GCLID_FT'], [$attribution['first_touch']['campaign'], $attribution['first_touch']['gclid']], $call);
+            $this->assertSame(['facebook', 'gv_last', 'FBCLID_LT'], [$attribution['last_touch']['source'], $attribution['last_touch']['campaign'], $attribution['last_touch']['fbclid']], $call);
+        }
+    }
+
+    public function test_submit_carries_attribution_only_with_its_flag(): void
+    {
+        $this->assertFalse(config('services.marketing.attribution_on_submit'), 'off by default');
+        $this->visit(self::CAMPAIGN_URL);
+        $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1']);
+        $this->finalSubmit(['gym_type' => 'mixed'])->assertOk();
+        $submit = $this->sentTo('/submit')->data();
+        $this->assertArrayNotHasKey('attribution', $submit);
+        $this->assertArrayNotHasKey('consent', $submit);
+
+        config(['services.marketing.attribution_on_submit' => true]);
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        $this->fakePlatform();
+        $this->browse('POST', '/api/v1/registration/start', ['external_plan_id' => '1']);
+        $this->finalSubmit(['gym_type' => 'mixed'])->assertOk();
+        $submit = $this->sentTo('/submit')->data();
+        $this->assertSame('202701_b2b_demo_newcairo', $submit['attribution']['first_touch']['campaign']);
+        $this->assertSame(['analytics' => false, 'ads' => false], $submit['consent']);
+        $this->assertSame('mixed', $submit['gym_type']);
+    }
+
+    public function test_gv_at_first_touch_is_replaced_only_by_an_earlier_one(): void
+    {
+        $this->browserCookies(['gv_consent' => self::ANALYTICS]);
+        $this->visit('/en?utm_source=newsletter&utm_campaign=own_ft');
+        $mine = $this->gvAttr()['first_touch']['captured_at'];
+
+        // Later first touch from gymivida.com: ours stays; its newer, different last touch wins.
+        $this->visit('/en?gv_at=' . $this->handOffToken(
+            $this->handOffTouch('later_ft', now()->addMinute()->utc()->format('Y-m-d\TH:i:s\Z')),
+            $this->handOffTouch('newer_lt', now()->addMinutes(2)->utc()->format('Y-m-d\TH:i:s\Z')),
+        ));
+        $this->assertSame(['own_ft', $mine], [$this->gvAttr()['first_touch']['campaign'], $this->gvAttr()['first_touch']['captured_at']]);
+        $this->assertSame('newer_lt', $this->gvAttr()['last_touch']['campaign']);
+
+        // Earlier first touch: replaces ours. Older last touch: ignored.
+        $this->visit('/en?gv_at=' . $this->handOffToken(
+            $this->handOffTouch('earlier_ft', now()->subDays(10)->utc()->format('Y-m-d\TH:i:s\Z')),
+            $this->handOffTouch('older_lt', now()->subDays(9)->utc()->format('Y-m-d\TH:i:s\Z')),
+        ));
+        $this->assertSame('earlier_ft', $this->gvAttr()['first_touch']['campaign']);
+        $this->assertSame('newer_lt', $this->gvAttr()['last_touch']['campaign']);
+    }
+
+    public function test_gv_at_click_ids_are_dropped_without_marketing_consent(): void
+    {
+        foreach (['essential only' => self::ESSENTIAL, 'analytics only' => self::ANALYTICS, 'no choice yet' => null] as $why => $consent) {
+            $this->jar = $consent ? ['gv_consent' => $consent] : [];
+            Http::swap(new \Illuminate\Http\Client\Factory());
+            $this->fakePlatform();
+
+            $this->visit('/en?gv_at=' . $this->defaultHandOff())->assertStatus(302);
+            $this->visit('/en');
+
+            $this->assertSame('gv_first', $this->gvAttr()['first_touch']['campaign'], $why);
+            foreach (['first_touch', 'last_touch'] as $slot) {
+                foreach (['gclid', 'gbraid', 'wbraid', 'fbclid'] as $id) {
+                    $this->assertNull($this->gvAttr()[$slot][$id], "{$why}: {$slot}.{$id} not stored");
+                }
+            }
+
+            $this->createDemo()->assertOk();
+            $sent = $this->sentTo('/api/v1/demo-sessions')->data()['attribution'];
+            $this->assertSame('gv_last', $sent['last_touch']['campaign'], $why);
+            $this->assertNull($sent['first_touch']['gclid'], "{$why}: not sent");
+            $this->assertNull($sent['last_touch']['fbclid'], "{$why}: not sent");
+        }
+    }
+
+    public function test_gv_at_bad_tokens_are_ignored_without_an_error_page(): void
+    {
+        $ft = $this->handOffTouch('bad', now()->subDay()->utc()->format('Y-m-d\TH:i:s\Z'), ['gclid' => 'X']);
+        $good = $this->handOffToken($ft, $ft);
+        [$payload, $signature] = explode('.', $good);
+
+        $tokens = [
+            'forged signature' => $payload . '.' . strrev($signature),
+            'other secret' => $this->handOffToken($ft, $ft, secret: 'not-the-shared-secret'),
+            'expired' => $this->handOffToken($ft, $ft, time() - 3700),
+            'too far in the future' => $this->handOffToken($ft, $ft, time() + 400),
+            'three parts' => $good . '.' . $signature,
+            'one part' => $payload,
+            'invalid JSON' => (function () {
+                $p = rtrim(strtr(base64_encode('{"v":1,'), '+/', '-_'), '=');
+
+                return $p . '.' . rtrim(strtr(base64_encode(hash_hmac('sha256', $p, self::SECRET, true)), '+/', '-_'), '=');
+            })(),
+            'v is 2' => $this->handOffToken(null, null, json: ['v' => 2, 'iat' => time(), 'ft' => $ft, 'lt' => $ft]),
+            'iat not an integer' => $this->handOffToken(null, null, json: ['v' => 1, 'iat' => (string) time(), 'ft' => $ft, 'lt' => $ft]),
+            'oversized' => $this->handOffToken(null, null, json: ['v' => 1, 'iat' => time(), 'ft' => $ft, 'lt' => $ft, 'x' => str_repeat('a', 4000)]),
+        ];
+
+        foreach ($tokens as $why => $token) {
+            $this->jar = ['gv_consent' => self::MARKETING];
+            $this->visit('/en?gv_at=' . rawurlencode($token))
+                ->assertStatus(302)
+                ->assertRedirect('https://gymivida.pyraven.com/en');
+            $this->assertNull($this->gvAttr(), "{$why}: not merged");
+            $this->visit('/en')->assertOk();
+        }
+
+        // Control: the same touch in a good token is merged, so the cases above failed for their reason.
+        $this->jar = ['gv_consent' => self::MARKETING];
+        $this->visit('/en?gv_at=' . $good);
+        $this->assertSame('bad', $this->gvAttr()['first_touch']['campaign']);
+    }
+
+    public function test_gv_at_ttl_comes_from_config(): void
+    {
+        config(['services.marketing.attribution_link_ttl' => 60]);
+        $ft = $this->handOffTouch('ttl', now()->subDay()->utc()->format('Y-m-d\TH:i:s\Z'));
+
+        $this->visit('/en?gv_at=' . $this->handOffToken($ft, $ft, time() - 120));
+        $this->assertNull($this->gvAttr());
+
+        $this->visit('/en?gv_at=' . $this->handOffToken($ft, $ft, time() - 30));
+        $this->assertSame('ttl', $this->gvAttr()['first_touch']['campaign']);
+    }
+
+    public function test_gv_at_redirect_removes_only_the_parameter(): void
+    {
+        $token = $this->defaultHandOff();
+
+        $this->assertSame(
+            'https://gymivida.pyraven.com/ar/demo?utm_source=x&b=%D8%A8',
+            $this->visit('/ar/demo?utm_source=x&gv_at=' . $token . '&b=%D8%A8')->headers->get('Location'),
+        );
+        $this->assertSame('https://gymivida.pyraven.com/en', $this->visit('/en?gv_at[]=a')->headers->get('Location'), 'array form');
+        $this->assertSame('https://gymivida.pyraven.com/en?a=1', $this->visit('/en?a=1&gv.at=a')->headers->get('Location'), 'PHP reads gv.at as gv_at');
+
+        $redirect = $this->visit('/en?gv_at=' . $token);
+        $this->assertStringContainsString('no-store', (string) $redirect->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('gv_at', (string) $redirect->headers->get('Location'));
+
+        // Not a page view: no redirect (JSON / XHR), and no parameter: nothing to do.
+        $this->visit('/en')->assertOk();
+        $this->browse('GET', '/api/v1/registration/current?gv_at=' . $token)->assertHeaderMissing('Location');
+    }
+
+    public function test_gv_at_is_ignored_completely_without_a_secret(): void
+    {
+        config(['services.marketing.attribution_link_secret' => '']);
+
+        $this->visit('/en?gv_at=' . $this->defaultHandOff())->assertOk();
+        $this->assertNull($this->gvAttr());
+    }
+
     // ---- 10. API failures never depend on attribution ----
 
     public function test_10_platform_error_still_gives_a_clear_error(): void

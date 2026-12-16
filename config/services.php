@@ -98,7 +98,14 @@ return [
         // it is no longer loaded and gets no events: then remove it from the env and this file.
         'ga4_legacy_measurement_id' => env('GA4_LEGACY_MEASUREMENT_ID'),
         'ga4_legacy_until' => env('GA4_LEGACY_UNTIL'),
+        // Also verifies incoming ?gv_at= tokens from gymivida.com (CaptureAttribution).
+        // Empty = gv_at is ignored completely (no merge, no redirect).
         'attribution_link_secret' => env('ATTRIBUTION_LINK_SECRET'),
+        // How long an incoming gv_at token stays valid, in seconds.
+        'attribution_link_ttl' => (int) env('ATTRIBUTION_LINK_TTL', 3600),
+        // Also send attribution + consent with POST gym-registrations/{ref}/submit (the draft
+        // calls always send them). Off until gymivida.com confirms /submit accepts them.
+        'attribution_on_submit' => (bool) env('ATTRIBUTION_ON_SUBMIT', false),
         // B2B dataset. Off until the consent policy is approved; even when on, it loads only
         // after the visitor chooses "Analytics + marketing". No advanced matching.
         'meta_pixel_enabled' => (bool) env('META_PIXEL_ENABLED', false),

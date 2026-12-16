@@ -23,6 +23,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   removes stored click IDs.
  * - The resulting state is also put on the request for AttributionPayload, so a form posted
  *   right after the visitor accepts the banner already carries the click IDs.
+ * - A page view with ?gv_at= is answered with a 302 to the same URL without it (valid token
+ *   or not), so the token doesn't stay in the address bar, in analytics or in shared links.
+ *   With no ATTRIBUTION_LINK_SECRET, gv_at is ignored completely: no merge, no redirect.
  *
  * Pages run through here on every request: there is no page cache in front of this site
  * (responses are "Cache-Control: no-cache, private"). Varnish is installed on the server but
@@ -45,7 +48,9 @@ class CaptureAttribution
             report($e);
         }
 
-        $response = $next($request);
+        $response = $this->shouldStripHandOff($request)
+            ? $this->redirectWithoutHandOff($request)
+            : $next($request);
 
         // Set on this response only (not Cookie::queue, whose queue is shared by the process).
         if ($cookie !== null) {
@@ -64,7 +69,7 @@ class CaptureAttribution
 
         if ($this->isPageView($request)) {
             $secret = (string) config('services.marketing.attribution_link_secret');
-            $handOff = AttributionToken::verify($request->query(AttributionToken::QUERY_PARAM), $secret);
+            $handOff = AttributionToken::verify($request->query(AttributionToken::QUERY_PARAM), $secret, ttl: AttributionToken::ttl());
             if ($handOff !== null) {
                 $first = $this->withConsent($handOff['ft'], $consent, $session, isFirst: true);
                 $last = $this->withConsent($handOff['lt'], $consent, $session, isFirst: false);
@@ -115,6 +120,33 @@ class CaptureAttribution
             false,
             'lax',
         );
+    }
+
+    private function shouldStripHandOff(Request $request): bool
+    {
+        return $this->isPageView($request)
+            && $request->query->has(AttributionToken::QUERY_PARAM)
+            && (string) config('services.marketing.attribution_link_secret') !== '';
+    }
+
+    /**
+     * 302 to the same URL with every other query parameter kept as it was sent. Each pair is
+     * parsed as PHP parses it (gv.at, gv_at[] also become gv_at), so the redirect never loops.
+     */
+    private function redirectWithoutHandOff(Request $request): Response
+    {
+        $kept = array_filter(
+            explode('&', (string) $request->server('QUERY_STRING')),
+            function (string $pair) {
+                parse_str($pair, $parsed);
+
+                return $pair !== '' && ! array_key_exists(AttributionToken::QUERY_PARAM, $parsed);
+            },
+        );
+
+        return redirect()->to($request->url() . ($kept ? '?' . implode('&', $kept) : ''), 302)
+            ->header('Cache-Control', 'no-store, private')
+            ->header('X-Robots-Tag', 'noindex');
     }
 
     private function isPageView(Request $request): bool

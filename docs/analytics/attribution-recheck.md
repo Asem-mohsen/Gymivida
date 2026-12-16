@@ -3,7 +3,9 @@
 The automated half lives in `tests/Feature/MarketingAttributionTest.php`
 (`test_recheck_utm_visit_reaches_every_registration_call`,
 `test_recheck_without_marketing_consent_sends_utms_but_no_click_ids`). Those tests show that
-`POST gym-registrations`, `save-draft` and `submit-step` all carry `attribution` and `consent`.
+`POST gym-registrations`, `save-draft` and `submit-step` all carry `attribution` and `consent`
+(`submit` too when `ATTRIBUTION_ON_SUBMIT=true`). Touches handed over from gymivida.com in
+`?gv_at=` are merged into `gv_attr` and sent the same way (`test_gv_at_*`).
 The steps below check the other half on staging: that the Gymivida admin stores and shows them.
 
 ## Before you start
