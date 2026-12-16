@@ -26,5 +26,11 @@ return [
     'footer_address_line2' => 'Cairo, Egypt',
     'footer_phone' => 'Phone',
     'footer_email' => 'Email',
+    'not_found' => [
+        'title' => 'Page not found',
+        'heading' => 'We couldn’t find that page',
+        'body' => 'The link may be broken, or the page may have moved. Try one of these instead:',
+        'home' => 'Go to the home page',
+    ],
 ];
 

@@ -26,5 +26,16 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // The GET-only Route::fallback (branded 404) "matches" any path, which would turn a POST
+        // to an unknown URL into a 405. Keep it a 404 unless a real route has that path.
+        $exceptions->map(function (\Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException $e) {
+            $request = request();
+            foreach (\Illuminate\Support\Facades\Route::getRoutes()->getRoutes() as $route) {
+                if (! $route->isFallback && $route->matches($request, false)) {
+                    return $e;
+                }
+            }
+
+            return new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException('', $e);
+        });
     })->create();

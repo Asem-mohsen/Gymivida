@@ -88,3 +88,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|ar'])->group(function () {
     Route::post('/demo', [DemoController::class, 'store'])->middleware('throttle:10,1')->name('demo.store');
     Route::get('/demo/launch', [DemoController::class, 'launch'])->middleware('throttle:20,1')->name('demo.launch');
 });
+
+// Unknown URLs: the branded 404 (resources/views/errors/404.blade.php). As a route, not the
+// bare exception page, so it runs through the web middleware: /ar/... renders in Arabic.
+Route::fallback(fn () => abort(404));
