@@ -6,9 +6,13 @@
 @endphp
 
 <div class="lang-switcher-dropdown">
-    <button type="button" class="lang-switcher-trigger" aria-expanded="false" aria-haspopup="true" aria-label="{{ __('common.select_language') }}">
-        <img src="{{ asset('assets/img/flags/' . ($currentLocale === 'en' ? 'united-kingdom' : 'egypt') . '-48.png') }}" alt="" class="lang-flag" width="24" height="18">
-        <span class="lang-code">{{ strtoupper($currentLocale) }}</span>
+    {{-- Flag alt text: the trigger shows only a code ("EN"), so its flag names the current
+         language in the page's language and the code is hidden from screen readers. The menu
+         items show the language name next to the flag, so their flags are alt="". --}}
+    <button type="button" class="lang-switcher-trigger" aria-expanded="false" aria-haspopup="true">
+        <span class="visually-hidden">{{ __('common.select_language') }}:</span>
+        <img src="{{ asset('assets/img/flags/' . ($currentLocale === 'en' ? 'united-kingdom' : 'egypt') . '-48.png') }}" alt="{{ $localization->getLocaleName($currentLocale) }}" class="lang-flag" width="24" height="18">
+        <span class="lang-code" aria-hidden="true">{{ strtoupper($currentLocale) }}</span>
         <i class="bi bi-chevron-down lang-chevron" aria-hidden="true"></i>
     </button>
     <div class="lang-switcher-menu" role="menu" aria-hidden="true">
