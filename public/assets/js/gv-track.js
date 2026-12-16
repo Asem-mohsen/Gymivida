@@ -57,13 +57,21 @@
     } catch (e) {}
   };
 
-  /** Meta Pixel standard event, only if the pixel is loaded (flag on + marketing consent). */
+  /**
+   * Meta Pixel standard event (Lead, CompleteRegistration). Call it only after the API
+   * answered success. Sent only if the pixel is loaded (flag on + marketing consent), the
+   * visitor still has marketing consent (they may have changed it on this page), and the API
+   * returned an event_id for apiName: the eventID lets Meta de-duplicate it against
+   * gymivida.com's server event (CAPI). No event_id, no event.
+   */
   root.gvMetaTrack = function (metaEvent, apiEvents, apiName) {
     try {
       if (typeof root.fbq !== 'function') return;
+      var consent = root.gvConsent && typeof root.gvConsent.read === 'function' ? root.gvConsent.read() : null;
+      if (!consent || !consent.marketing) return;
       var id = eventIdFor(apiEvents, apiName);
-      if (id) root.fbq('track', metaEvent, {}, { eventID: id });
-      else root.fbq('track', metaEvent);
+      if (!id) return;
+      root.fbq('track', metaEvent, {}, { eventID: id });
     } catch (e) {}
   };
 

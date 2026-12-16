@@ -589,7 +589,8 @@ class MarketingAttributionTest extends TestCase
         $html = $this->visit('/en')->getContent();
 
         $this->assertStringContainsString("fbq('init', \"1685090403358302\")", $html);
-        $this->assertStringContainsString('if (c && c.marketing && !c.legacy) window.gvLoadMetaPixel();', $html);
+        $this->assertStringContainsString('if (!c || !c.marketing || c.legacy) return;', $html);
+        $this->assertStringContainsString("fbq('set', 'autoConfig', false, \"1685090403358302\")", $html);
         $this->assertStringNotContainsString('em:', $html, 'no advanced matching');
     }
 
