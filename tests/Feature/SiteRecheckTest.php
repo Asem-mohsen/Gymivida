@@ -71,16 +71,77 @@ class SiteRecheckTest extends TestCase
         $this->assertArrayHasKey('pricing', \App\Services\SeoService::PAGES);
     }
 
-    public function test_prices_spell_out_monthly_and_yearly_billing(): void
+    public function test_cards_show_one_price_for_the_toggle_with_yearly_by_default(): void
     {
         $this->onePlan();
 
-        $this->get('/en/pricing')->assertOk()
-            ->assertSee('or EGP 2,500/month billed yearly as EGP 30,000')
-            ->assertSee('Billed yearly as EGP 30,000. Or EGP 3,000/month billed monthly.');
+        $en = $this->get('/en/pricing')->assertOk()->getContent();
+        $this->assertStringContainsString('<span class="amount js-price-amount" data-monthly="3,000" data-yearly="2,500">2,500</span>', $en);
+        $this->assertStringContainsString('data-monthly="Billed monthly" data-yearly="EGP 30,000 billed yearly">EGP 30,000 billed yearly</p>', $en);
+        $this->assertStringNotContainsString('or EGP', $en, 'no second, struck-through or duplicate price');
+        $this->assertStringContainsString('data-billing="yearly" aria-pressed="true"', $en);
+        $this->assertStringContainsString('data-billing="monthly" aria-pressed="false"', $en);
+        $this->assertStringContainsString('Yearly <span class="pricing-toggle__save">· save 17%</span>', $en);
+
+        $ar = $this->get('/ar/pricing')->assertOk()->getContent();
+        // Arabic: "جنيه" after the number, and only there
+        $this->assertMatchesRegularExpression('#js-price-amount[^>]*>2,500</span>\s*<span class="currency currency--after">جنيه</span>#u', $ar);
+        $this->assertStringNotContainsString('<span class="currency">', $ar);
+        $this->assertStringContainsString('>تُدفع سنويًا: 30,000 جنيه</p>', $ar);
+        $this->assertStringContainsString('data-monthly="تُدفع شهريًا"', $ar);
+    }
+
+    public function test_one_trial_banner_replaces_the_per_card_trial_text(): void
+    {
+        $this->onePlan();
+
+        $en = $this->get('/en/pricing')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($en, 'class="pricing-trial-banner"'));
+        $this->assertStringContainsString('<strong>Every plan is free for 60 days.</strong> No card, no payment until day 61.', $en);
+        $this->assertStringNotContainsString('days free trial', $en);
+        $this->assertStringNotContainsString('No payments required upfront', $en);
 
         $this->get('/ar/pricing')->assertOk()
-            ->assertSee('أو 2,500 جنيه في الشهر لو دفعت سنوي (30,000 جنيه في السنة)');
+            ->assertSee('<strong>كل الباقات مجانًا لمدة ٦٠ يومًا.</strong> بدون بطاقة، وبدون دفع قبل اليوم ٦١.', false);
+    }
+
+    public function test_known_plans_get_their_highlights_badge_and_ctas_in_both_languages(): void
+    {
+        Product::query()->update(['is_active' => false]);
+        foreach ([['Starter', 'الأساس', 3000], ['Professional', 'المحترف', 5000], ['Enterprise', 'النخبة', 9000]] as [$en, $ar, $monthly]) {
+            Product::query()->forceCreate([
+                'name' => ['en' => $en, 'ar' => $ar],
+                'description' => ['en' => 'DB description', 'ar' => 'وصف'],
+                'monthly_price' => $monthly,
+                'yearly_price' => $monthly * 10,
+                'currency' => 'EGP',
+                'trial_period_days' => 60,
+                'is_active' => true,
+            ]);
+        }
+        Cache::flush();
+
+        $html = $this->get('/en/pricing')->assertOk()->getContent();
+        $this->assertSame(15, substr_count($html, 'class="pricing-check"'), 'exactly five highlights per card');
+        $this->assertStringContainsString('For single gyms and studios getting started.', $html);
+        $this->assertStringContainsString('Everything in Starter, plus:', $html);
+        $this->assertStringContainsString('Everything in Professional, plus:', $html);
+        $this->assertSame(1, substr_count($html, 'class="featured-badge"'));
+        $this->assertStringContainsString('>Most popular</div>', $html);
+        $this->assertStringContainsString('plan=starter&amp;billing=yearly', $html);
+        $this->assertStringContainsString('plan=professional&amp;billing=yearly', $html);
+        $this->assertStringNotContainsString('plan=enterprise', $html, 'Enterprise talks to us instead');
+        $this->assertStringContainsString('href="'.url('/en').'#book-demo"', $html);
+        $this->assertStringContainsString('Talk to us', $html);
+        $this->assertStringContainsString('href="#pricing-compare"', $html);
+        $this->assertStringNotContainsString('DB description', $html, 'card copy comes from lang/en/pricing_plans.php');
+
+        $html = $this->get('/ar/pricing')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'pricing-card featured'), 'the featured card is found by its English name in Arabic too');
+        $this->assertStringContainsString('كل مميزات الأساس، بالإضافة إلى:', $html, 'lead line uses the plan name from the database');
+        $this->assertStringContainsString('ابدأ التجربة المجانية', $html);
+        $this->assertStringContainsString('كلّمنا', $html);
+        $this->assertStringContainsString('>الأكثر طلبًا</div>', $html);
     }
 
     public function test_faq_price_answer_matches_the_pricing_page(): void

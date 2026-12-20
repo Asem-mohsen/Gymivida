@@ -14,63 +14,39 @@
             // ignore
         }
 
+        // Billing toggle: two buttons with aria-pressed. The server renders the yearly prices;
+        // switching swaps each price and its billing line, and the period on the sign-up links.
         const billingToggle = document.getElementById('billingToggle');
-        const monthlyPrices = document.querySelectorAll('.monthly-price');
-        const yearlyPrices = document.querySelectorAll('.yearly-price');
-        const monthlyPeriods = document.querySelectorAll('.monthly-period');
-        const yearlyPeriods = document.querySelectorAll('.yearly-period');
-        const yearlyTotals = document.querySelectorAll('.yearly-total');
-        const monthlyLabel = document.getElementById('monthlyLabel');
-        const yearlyLabel = document.getElementById('yearlyLabel');
+
+        function setBilling(period) {
+            const isYearly = period === 'yearly';
+            billingToggle.dataset.billing = period;
+            billingToggle.querySelectorAll('[data-billing]').forEach((btn) => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.billing === period));
+            });
+
+            document.querySelectorAll('.js-price-amount, .js-billing-line').forEach((el) => {
+                const text = isYearly ? el.dataset.yearly : el.dataset.monthly;
+                if (typeof text === 'string') {
+                    el.textContent = text;
+                }
+            });
+
+            document.querySelectorAll('.js-get-started[data-plan-slug]').forEach((link) => {
+                try {
+                    const url = new URL(link.href, window.location.origin);
+                    url.searchParams.set('billing', period);
+                    url.searchParams.set('plan', link.dataset.planSlug);
+                    link.href = url.pathname + url.search;
+                } catch (e) {}
+            });
+        }
 
         if (billingToggle) {
-            billingToggle.addEventListener('change', function() {
-                const isYearly = this.checked;
-
-                document.querySelectorAll('.js-get-started[data-plan-slug]').forEach((link) => {
-                    try {
-                        const url = new URL(link.href, window.location.origin);
-                        url.searchParams.set('billing', isYearly ? 'yearly' : 'monthly');
-                        url.searchParams.set('plan', link.dataset.planSlug);
-                        link.href = url.pathname + url.search;
-                    } catch (e) {}
-                });
-                
-                monthlyPrices.forEach(price => {
-                    price.style.display = isYearly ? 'none' : 'inline';
-                });
-                
-                yearlyPrices.forEach(price => {
-                    price.style.display = isYearly ? 'inline' : 'none';
-                });
-                
-                monthlyPeriods.forEach(period => {
-                    period.style.display = isYearly ? 'none' : 'inline';
-                });
-                
-                yearlyPeriods.forEach(period => {
-                    period.style.display = isYearly ? 'inline' : 'none';
-                });
-                
-                yearlyTotals.forEach(total => {
-                    total.style.display = isYearly ? 'block' : 'none';
-                });
-
-                document.querySelectorAll('.monthly-total').forEach(line => {
-                    line.style.display = isYearly ? 'none' : 'block';
-                });
-
-                // Update label styling
-                if (isYearly) {
-                    monthlyLabel.style.opacity = '0.6';
-                    yearlyLabel.style.opacity = '1';
-                    yearlyLabel.style.fontWeight = '600';
-                    monthlyLabel.style.fontWeight = '400';
-                } else {
-                    monthlyLabel.style.opacity = '1';
-                    yearlyLabel.style.opacity = '0.6';
-                    monthlyLabel.style.fontWeight = '600';
-                    yearlyLabel.style.fontWeight = '400';
+            billingToggle.addEventListener('click', function(e) {
+                const btn = e.target instanceof Element ? e.target.closest('button[data-billing]') : null;
+                if (btn && btn.getAttribute('aria-pressed') !== 'true') {
+                    setBilling(btn.dataset.billing === 'monthly' ? 'monthly' : 'yearly');
                 }
             });
         }

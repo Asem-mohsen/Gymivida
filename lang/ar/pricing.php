@@ -2,18 +2,28 @@
 
 return [
     'subtitle' => 'الأسعار',
-    'title' => 'اختر خطتك',
-    'description' => 'باقات أسعار مرنة تناسب الجيمات بكل أحجامها، من الاستوديوهات الصغيرة لحد السلاسل اللي فيها فروع كتير. ابدأ كبر شغلك بذكاء من النهارده.',
+    'title' => 'اختار باقتك',
+    'description' => 'من الاستوديوهات الصغيرة لسلاسل الفروع. اختار حسب عدد فروعك.',
     'monthly' => 'شهري',
     'yearly' => 'سنوي',
-    'save' => 'وفر',
-    'most_popular' => 'الأكثر شعبية',
+    'most_popular' => 'الأكثر طلبًا',
     // Currency as shown in body copy (structured data keeps the ISO code)
     'currency_labels' => ['EGP' => 'جنيه'],
-    'month' => '/شهر',
-    // تحت السعر الكبير: السعرين مكتوبين، مثلا "أو 2,500 جنيه في الشهر لو دفعت سنوي (30,000 جنيه في السنة)"
-    'or_yearly' => 'أو :yearly_monthly في الشهر لو دفعت سنوي (:yearly في السنة)',
-    'billed_yearly_or_monthly' => 'بتدفع :yearly مرة واحدة في السنة. أو :monthly في الشهر لو دفعت شهري.',
+    'month' => '/ شهريًا',
+    // زرار مدة الاشتراك: "سنوي · وفّر ١٧٪"
+    'billing_period' => 'مدة الاشتراك',
+    'yearly_save' => '· وفّر :percent٪',
+    // سطر واحد تحت السعر حسب الاختيار
+    'billed_yearly_total' => 'تُدفع سنويًا: :amount',
+    'billed_monthly' => 'تُدفع شهريًا',
+    // بانر واحد فوق زرار المدة
+    'trial_banner_strong' => 'كل الباقات مجانًا لمدة :days يومًا.',
+    'trial_banner_rest' => 'بدون بطاقة، وبدون دفع قبل اليوم :next.',
+    'start_free_trial' => 'ابدأ التجربة المجانية',
+    'talk_to_us' => 'كلّمنا',
+    // تحت الكروت
+    'plans_footnote' => 'تجهيز وتحديثات مجانية في كل الباقات. الضرائب بتظهر في الفاتورة.',
+    'compare_all_features' => 'قارن كل المميزات',
     // /{locale}/pricing
     'breadcrumb' => 'الأسعار',
     'page_title' => 'باقات وأسعار جيميفيدا',
@@ -30,7 +40,6 @@ return [
     'upgrading' => 'جارٍ الترقية...',
     'upgrade_request_sent' => 'تم استلام طلب الترقية. سنقوم بتطبيقه قريبًا.',
     'upgrade_failed' => 'فشلت الترقية. يرجى المحاولة مرة أخرى.',
-    'all_plans_note' => 'تتضمن جميع الخطط دعم الإعداد المجاني والتحديثات المنتظمة.',
     'download_demo_link' => 'انقر هنا لتحميل عرض توضيحي',
     'compare_subtitle' => 'قارن الخطط',
     'compare_title' => 'تفصيل الميزات',
@@ -42,5 +51,4 @@ return [
     'branch_limit_unlimited' => 'فروع غير محدودة',
     'included_with_branch_limit' => 'مشمول: حتى :count فرعًا',
     'included_unlimited_branches' => 'مشمول: فروع غير محدودة',
-    'no_payment_required' => 'لا توجد مدفوعات مطلوبة مقدمًا. تبدأ المدفوعات فقط بعد انتهاء فترة التجربة — جرب كل شيء بدون مخاطر أولاً.',
 ];

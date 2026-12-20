@@ -12,31 +12,60 @@
 # Font & Color Variables
 # Help: https://bootstrapmade.com/color-system/
 --------------------------------------------------------------*/
-/* Fonts */
+/* Fonts: Readex Pro for headings in both languages; Inter (LTR) or IBM Plex Sans Arabic (RTL) for body and nav.
+   One Google Fonts request in layout/header/head.blade.php loads all three. */
 :root {
-  --default-font: "Roboto",  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --heading-font: "Montserrat",  sans-serif;
-  --nav-font: "Poppins",  sans-serif;
+  --default-font: "Inter", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --heading-font: "Readex Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nav-font: var(--default-font);
+  --body-size: 17px;
+  --body-line-height: 1.6;
+}
+
+[dir="rtl"],
+:lang(ar) {
+  --default-font: "IBM Plex Sans Arabic", "Readex Pro", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --nav-font: var(--default-font);
+  /* Arabic body text: 1px larger, looser leading */
+  --body-size: 18px;
+  --body-line-height: 1.8;
+}
+
+/* Refined palette. The green accent is only for primary buttons, the featured plan's badge and
+   button, links and check icons; everything else stays white, grey and black. */
+:root {
+  --gv-accent: #0B7A4B;
+  --gv-accent-hover: #075C38;
+  --gv-accent-on-dark: #7EE2B1;
+  --gv-ink: #111111;
+  --gv-body: #3D4450;
+  --gv-muted: #5B6372;
+  --gv-muted-on-dark: #B9C0CC;
+  --gv-tint: #E3F5EC;
+  --gv-on-tint: #0A4F33;
+  --gv-border: #E3E6EB;
+  --gv-border-strong: #C9CED6;
+  --muted-color: var(--gv-muted); /* small/secondary text; 6:1 on white */
 }
 
 /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
 :root { 
   --background-color: #ffffff; /* Background color for the entire website, including individual sections */
-  --default-color: #666666; /* Default color used for the majority of the text content across the entire website */
-  --heading-color: #000000; /* Color for headings, subheadings and title throughout the website */
-  --accent-color: #313131; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
+  --default-color: #3D4450; /* Default color used for the majority of the text content across the entire website */
+  --heading-color: #111111; /* Color for headings, subheadings and title throughout the website */
+  --accent-color: #111111; /* Ink. Stays black: the template uses it for dark buttons, icons, rules and fills. The green is --gv-accent. */
   --surface-color: #ffffff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
   --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
 :root {
-  --nav-color: #666666;  /* The default color of the main navmenu links */
-  --nav-hover-color: #000000; /* Applied to main navmenu links when they are hovered over or active */
+  --nav-color: #3D4450;  /* The default color of the main navmenu links */
+  --nav-hover-color: #111111; /* Applied to main navmenu links when they are hovered over or active */
   --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
   --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
-  --nav-dropdown-color: #666666; /* Used for navigation links of the dropdown items in the navigation menu. */
-  --nav-dropdown-hover-color: #313131; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
+  --nav-dropdown-color: #3D4450; /* Used for navigation links of the dropdown items in the navigation menu. */
+  --nav-dropdown-hover-color: #111111; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
 }
 
 /* Color Presets - These classes override global colors when applied to any section or element, providing reuse of the sam color scheme. */
@@ -53,6 +82,7 @@
   --accent-color: #bdb5b5;
   --surface-color: #252525;
   --contrast-color: #ffffff;
+  --muted-color: var(--gv-muted-on-dark);
 }
 
 /* Smooth scroll */
@@ -67,6 +97,8 @@ body {
   color: var(--default-color);
   background-color: var(--background-color);
   font-family: var(--default-font);
+  font-size: var(--body-size);
+  line-height: var(--body-line-height);
 }
 
 a {
@@ -533,7 +565,7 @@ h6 {
   border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--default-color), transparent 50%);
   font-size: 16px;
-  color: color-mix(in srgb, var(--default-color), transparent 50%);
+  color: var(--muted-color);
   margin-right: 10px;
   transition: 0.3s;
 }
@@ -769,7 +801,7 @@ h6 {
 
 .page-title .breadcrumbs .breadcrumb .breadcrumb-item {
   font-size: 0.9rem;
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
 }
 
 .page-title .breadcrumbs .breadcrumb .breadcrumb-item.active {
@@ -798,7 +830,7 @@ h6 {
 }
 
 .page-title .breadcrumbs .breadcrumb .breadcrumb-item + .breadcrumb-item::before {
-  color: color-mix(in srgb, var(--default-color), transparent 50%);
+  color: var(--muted-color);
   float: left;
   padding-right: 0.5rem;
   padding-top: 0.35em;
@@ -962,7 +994,7 @@ section,
   font-size: 1.125rem;
   line-height: 1.7;
   margin-bottom: 3rem;
-  color: #5f5f5f;
+  color: var(--default-color);
 }
 
 .hero .hero-cta {
@@ -1045,7 +1077,7 @@ section,
 
 .hero .hero-stats .stat-item .stat-label {
   font-size: 0.875rem;
-  color: #5f5f5f;
+  color: var(--default-color);
   font-weight: 500;
 }
 
@@ -1190,7 +1222,7 @@ section,
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: color-mix(in srgb, var(--default-color), transparent 40%);
+  color: var(--muted-color);
   margin-top: 8px;
 }
 
@@ -1303,7 +1335,7 @@ section,
 .about .image-wrapper .floating-card .card-content .text p {
   font-size: 14px;
   margin: 0;
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
   line-height: 1.6;
 }
 
@@ -1609,7 +1641,7 @@ section,
   font-weight: 300;
   cursor: pointer;
   transition: all 0.4s ease;
-  color: color-mix(in srgb, var(--default-color), transparent 40%);
+  color: var(--muted-color);
   position: relative;
 }
 
@@ -1755,7 +1787,7 @@ section,
 
 .portfolio .portfolio-card .project-details .project-header .project-year {
   font-size: 0.85rem;
-  color: color-mix(in srgb, var(--default-color), transparent 50%);
+  color: var(--muted-color);
   font-weight: 300;
 }
 
@@ -1775,7 +1807,7 @@ section,
 
 .portfolio .portfolio-card .project-details .project-description {
   font-size: 0.95rem;
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
   margin-bottom: 30px;
   line-height: 1.7;
   flex-grow: 1;
@@ -1802,7 +1834,7 @@ section,
 .portfolio .portfolio-card .project-details .project-meta .project-scope .scope-item {
   font-size: 0.8rem;
   font-weight: 400;
-  color: color-mix(in srgb, var(--default-color), transparent 40%);
+  color: var(--muted-color);
   padding: 6px 0;
   position: relative;
 }
@@ -1811,7 +1843,7 @@ section,
   content: "·";
   position: absolute;
   right: -8px;
-  color: color-mix(in srgb, var(--default-color), transparent 70%);
+  color: var(--muted-color);
 }
 
 .portfolio .portfolio-conclusion {
@@ -1845,7 +1877,7 @@ section,
 
 .portfolio .portfolio-conclusion .conclusion-content p {
   font-size: 1rem;
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
   margin-bottom: 40px;
   line-height: 1.7;
 }
@@ -1981,7 +2013,7 @@ section,
   height: 40px;
   border: 1px solid color-mix(in srgb, var(--default-color), transparent 85%);
   border-radius: 50%;
-  color: color-mix(in srgb, var(--default-color), transparent 40%);
+  color: var(--muted-color);
   font-size: 16px;
   transition: all 0.3s ease-in-out;
 }
@@ -2168,7 +2200,7 @@ section,
 
 .testimonials .testimonial-footer span {
   font-size: 0.85rem;
-  color: color-mix(in srgb, var(--default-color), transparent 40%);
+  color: var(--muted-color);
   display: block;
   margin-bottom: 15px;
 }
@@ -2453,7 +2485,7 @@ section,
   display: block;
   font-size: 13px;
   font-weight: 500;
-  color: #6d6d6d;
+  color: var(--muted-color);
   text-transform: uppercase;
   letter-spacing: 0.8px;
   margin-bottom: 6px;
@@ -2522,7 +2554,7 @@ section,
 .contact .form-wrapper .form-group input::placeholder,
 .contact .form-wrapper .form-group select::placeholder,
 .contact .form-wrapper .form-group textarea::placeholder {
-  color: color-mix(in srgb, var(--default-color), transparent 60%);
+  color: var(--muted-color);
 }
 
 .contact .form-wrapper .form-group select {
@@ -2763,7 +2795,7 @@ section,
   font-size: 0.875rem;
   font-weight: 400;
   letter-spacing: 0.05em;
-  color: color-mix(in srgb, var(--default-color), transparent 40%);
+  color: var(--muted-color);
   position: relative;
 }
 
@@ -2771,7 +2803,7 @@ section,
   content: "•";
   position: absolute;
   right: -1rem;
-  color: color-mix(in srgb, var(--default-color), transparent 60%);
+  color: var(--muted-color);
 }
 
 .portfolio-details .project-intro .intro-content .project-title {
@@ -2870,7 +2902,7 @@ section,
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: color-mix(in srgb, var(--default-color), transparent 50%);
+  color: var(--muted-color);
   margin-bottom: 0.5rem;
 }
 
@@ -3075,7 +3107,7 @@ section,
 
 .portfolio-details .project-outcomes .outcomes-grid .outcome-card .outcome-label {
   font-size: 1rem;
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
   line-height: 1.4;
 }
 
@@ -3105,7 +3137,7 @@ section,
 .portfolio-details .project-navigation .nav-container .nav-item.prev .nav-label,
 .portfolio-details .project-navigation .nav-container .nav-item.next .nav-label {
   font-size: 0.875rem;
-  color: color-mix(in srgb, var(--default-color), transparent 50%);
+  color: var(--muted-color);
   margin-bottom: 0.25rem;
 }
 
@@ -3614,7 +3646,7 @@ section,
 }
 
 .terms-of-service .tos-header p {
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
   font-size: 1.1rem;
   max-width: 700px;
   margin: 0 auto;
@@ -3857,7 +3889,7 @@ section,
 }
 
 .terms-of-service .tos-contact .contact-box .contact-content p {
-  color: color-mix(in srgb, var(--default-color), transparent 30%);
+  color: var(--muted-color);
   margin-bottom: 15px;
 }
 
@@ -4354,7 +4386,7 @@ section,
 }
 
 .error-404 .error-content .search-section .search-form .search-input-group .search-input::placeholder {
-  color: color-mix(in srgb, var(--default-color), transparent 50%);
+  color: var(--muted-color);
 }
 
 .error-404 .error-content .search-section .search-form .search-input-group .search-btn {
@@ -4498,173 +4530,412 @@ section,
 }
 /*--------------------------------------------------------------
 # Pricing Section
+# Cards: name, who it's for, branch chip, one price, one billing line,
+# divider, lead line, five highlights, CTA. No hover lift; flat 1px border.
 --------------------------------------------------------------*/
 .pricing.section {
   padding: 80px 0;
 }
 
+/* One trial banner above the toggle */
+.pricing-trial-banner {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--gv-tint);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--gv-on-tint);
+}
+
+.pricing-trial-banner__icon {
+  flex-shrink: 0;
+  color: var(--gv-accent);
+}
+
+.pricing-trial-banner p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--gv-on-tint);
+}
+
+[dir="rtl"] .pricing-trial-banner p {
+  font-size: 17px;
+}
+
+.pricing-trial-banner strong {
+  font-weight: 600;
+}
+
+/* Billing toggle: pill-shaped segmented control (two buttons, aria-pressed) */
 .pricing-toggle {
   display: flex;
   justify-content: center;
-  margin-bottom: 50px;
+  margin-bottom: 40px;
 }
 
-.pricing-toggle .toggle-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 8px 20px;
-  background: var(--surface-color);
-  border-radius: 50px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+.pricing-toggle__group {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1px solid var(--gv-border-strong);
+  border-radius: 999px;
+  padding: 4px;
 }
 
-.pricing-toggle .toggle-label {
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--heading-color);
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.pricing-toggle .toggle-label .badge {
-  background: linear-gradient(135deg, #afafaf 0%, #000000 100%);
-  color: white;
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 600;
-  margin-left: 5px;
-  letter-spacing: 0.5px;
-}
-
-.pricing-toggle .toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 52px;
-  height: 28px;
-  margin: 0;
-  cursor: pointer;
-}
-
-.pricing-toggle .toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.pricing-toggle .toggle-slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: 0.3s;
-  border-radius: 34px;
-}
-
-.pricing-toggle .toggle-slider:before {
-  position: absolute;
-  content: "";
-  height: 20px;
-  width: 20px;
-  left: 4px;
-  bottom: 4px;
-  background-color: white;
-  transition: 0.3s;
-  border-radius: 50%;
-}
-
-.pricing-toggle input:checked + .toggle-slider {
-  background-color: var(--accent-color);
-}
-
-.pricing-toggle input:checked + .toggle-slider:before {
-  transform: translateX(24px);
-}
-
-.pricing-trial-highlight {
-  max-width: 640px;
-  margin: 0 auto 40px;
-}
-
-.pricing-trial-highlight-inner {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 24px;
-  background: linear-gradient(135deg, rgba(76, 175, 80, 0.12) 0%, rgba(69, 160, 73, 0.08) 100%);
-  border: 1px solid rgba(76, 175, 80, 0.35);
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(76, 175, 80, 0.1);
-}
-
-.pricing-trial-highlight-inner i {
-  flex-shrink: 0;
-  font-size: 28px;
-  color: #4CAF50;
-}
-
-.pricing-trial-highlight-text {
+.pricing-toggle__option {
+  font-family: var(--default-font);
   font-size: 15px;
-  color: var(--heading-color);
-  line-height: 1.5;
-}
-
-.pricing-trial-highlight-text strong {
-  color: var(--heading-color);
   font-weight: 600;
+  line-height: 1.4;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gv-body);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-@media (max-width: 576px) {
-  .pricing-trial-highlight-inner {
-    flex-direction: column;
-    text-align: center;
-    gap: 12px;
-  }
+[dir="rtl"] .pricing-toggle__option {
+  font-size: 16px;
+  padding: 9px 24px;
+}
+
+.pricing-toggle__option:hover {
+  color: var(--gv-ink);
+}
+
+.pricing-toggle__option[aria-pressed="true"] {
+  background: var(--gv-ink);
+  color: #ffffff;
+}
+
+.pricing-toggle__option:focus-visible {
+  outline: 2px solid var(--gv-accent);
+  outline-offset: 2px;
+}
+
+.pricing-toggle__save {
+  font-size: 13px;
+  color: var(--gv-accent);
+}
+
+[dir="rtl"] .pricing-toggle__save {
+  font-size: 14px;
+}
+
+.pricing-toggle__option[aria-pressed="true"] .pricing-toggle__save {
+  color: var(--gv-accent-on-dark);
+}
+
+/* Cards */
+.pricing-cards {
+  --bs-gutter-x: 20px;
+  padding-top: 14px; /* room for the badge that sits on the top edge */
 }
 
 .pricing-card {
-  background: var(--surface-color);
+  --card-muted: var(--gv-muted);
+  --card-body: var(--gv-body);
+  --card-rule: var(--gv-border);
+  --card-check: var(--gv-accent);
+  --card-chip-bg: var(--gv-tint);
+  --card-chip-fg: var(--gv-on-tint);
+  background: #ffffff;
+  color: var(--gv-ink);
+  border: 1px solid var(--gv-border);
   border-radius: 20px;
-  padding: 40px 30px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 32px 28px;
   position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
-  border: 2px solid transparent;
-}
-
-.pricing-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
 }
 
 .pricing-card.featured {
-  border: 2px solid var(--accent-color);
-  transform: scale(1.02);
+  --card-muted: var(--gv-muted-on-dark);
+  --card-body: #E6E9EE;
+  --card-rule: #2E333B;
+  --card-check: var(--gv-accent-on-dark);
+  --card-chip-bg: var(--gv-accent-on-dark);
+  --card-chip-fg: #0A2E1F;
+  background: var(--gv-ink);
+  border-color: var(--gv-ink);
+  color: #ffffff;
 }
 
-.pricing-card.featured:hover {
-  transform: scale(1.03) translateY(-10px);
-}
-
-.pricing-card.current-plan {
-  border: 2px solid color-mix(in srgb, var(--accent-color), transparent 10%);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.14);
-}
-
-.pricing-card.current-plan::after {
-  content: "";
+.pricing-card .featured-badge,
+.pricing-card .current-plan-badge {
   position: absolute;
-  inset: -2px;
-  border-radius: 20px;
-  pointer-events: none;
-  border: 2px solid color-mix(in srgb, var(--accent-color), transparent 55%);
+  top: -14px;
+  inset-inline-start: 28px; /* top-left in LTR, top-right in RTL */
+  z-index: 2;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+[dir="rtl"] .pricing-card .featured-badge,
+[dir="rtl"] .pricing-card .current-plan-badge {
+  font-size: 14px;
+  padding: 2px 14px;
+}
+
+.pricing-card .featured-badge {
+  background: var(--gv-accent);
+  color: #ffffff;
+}
+
+.pricing-header h3 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: inherit;
+}
+
+[dir="rtl"] .pricing-header h3 {
+  font-size: 28px;
+  line-height: 1.4;
+}
+
+.pricing-header .pricing-description {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--card-muted);
+}
+
+[dir="rtl"] .pricing-header .pricing-description {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.pricing-branch-chip {
+  display: inline-flex;
+  margin: 14px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: var(--card-chip-bg);
+  color: var(--card-chip-fg);
+}
+
+[dir="rtl"] .pricing-branch-chip {
+  font-size: 15px;
+  padding: 2px 14px;
+}
+
+.pricing-price {
+  margin: 22px 0 0;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.pricing-price .price-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 0;
+  font-family: var(--heading-font);
+  line-height: 1.1;
+}
+
+.pricing-price .currency {
+  font-size: 48px;
+  font-weight: 700;
+  color: inherit;
+}
+
+/* Arabic: "جنيه" follows the number, smaller */
+.pricing-price .currency.currency--after {
+  font-size: 22px;
+}
+
+.pricing-price .amount {
+  font-size: 48px;
+  font-weight: 700;
+  color: inherit;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-price .period {
+  font-family: var(--default-font);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--card-muted);
+}
+
+.pricing-billing-line {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--card-muted);
+}
+
+[dir="rtl"] .pricing-billing-line {
+  font-size: 15px;
+}
+
+.pricing-features {
+  flex-grow: 1;
+  margin: 18px 0 0;
+}
+
+.pricing-features-lead {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+}
+
+[dir="rtl"] .pricing-features-lead {
+  font-size: 16px;
+}
+
+.pricing-features ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pricing-features ul li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--card-body);
+}
+
+[dir="rtl"] .pricing-features ul li {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.pricing-check {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--card-check);
+}
+
+[dir="rtl"] .pricing-check {
+  margin-top: 3px;
+}
+
+.pricing-footer {
+  margin-top: 26px;
+}
+
+/* Card CTAs: secondary (white, grey border) by default; the featured plan's is the green primary */
+.pricing-btn {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  background: #ffffff;
+  color: var(--gv-ink);
+  border: 1px solid var(--gv-border-strong);
+  border-radius: 12px;
+  font-family: var(--default-font);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pricing-btn:hover {
+  background: #F3F4F6;
+  border-color: var(--gv-ink);
+  color: var(--gv-ink);
+}
+
+.pricing-btn.btn-featured {
+  background: var(--gv-accent);
+  border-color: var(--gv-accent);
+  color: #ffffff;
+}
+
+.pricing-btn.btn-featured:hover {
+  background: var(--gv-accent-hover);
+  border-color: var(--gv-accent-hover);
+  color: #ffffff;
+}
+
+.pricing-btn:focus-visible {
+  outline: 2px solid var(--gv-accent);
+  outline-offset: 2px;
+}
+
+.pricing-card.featured .pricing-btn:focus-visible {
+  outline-color: var(--gv-accent-on-dark);
+}
+
+/* Under the cards */
+.pricing-footnote {
+  margin: 28px 0 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--gv-muted);
+}
+
+[dir="rtl"] .pricing-footnote {
+  font-size: 16px;
+}
+
+.pricing-footnote__link {
+  font-weight: 600;
+  color: var(--gv-accent);
+  white-space: nowrap;
+}
+
+.pricing-footnote__link:hover {
+  color: var(--gv-accent-hover);
+  text-decoration: underline;
+}
+
+/* Upgrade mode (pricing opened from the admin panel with an upgrade_token) */
+.pricing-card.current-plan {
+  border-color: var(--gv-accent);
+  box-shadow: 0 0 0 1px var(--gv-accent);
+}
+
+.pricing-card.featured.current-plan {
+  border-color: var(--gv-accent-on-dark);
+  box-shadow: 0 0 0 1px var(--gv-accent-on-dark);
+}
+
+.pricing-card .current-plan-badge {
+  background: var(--gv-ink);
+  color: #ffffff;
+}
+
+.pricing-card.featured .current-plan-badge {
+  background: #ffffff;
+  color: var(--gv-ink);
+}
+
+.pricing-card.current-plan .featured-badge {
+  display: none;
+}
+
+.pricing-card.is-downgrade {
+  opacity: 0.8;
 }
 
 .js-upgrade-loading .js-upgrade-plan-btn,
@@ -4672,83 +4943,78 @@ section,
   opacity: 0.75;
   cursor: not-allowed;
 }
-.comparison-table thead th.current-plan {
-  background: color-mix(in srgb, var(--accent-color), transparent 88%);
+
+.js-upgrade-mode .pricing-btn.js-upgrade-plan-btn:disabled,
+.js-upgrade-mode .pricing-btn.js-upgrade-plan-btn:disabled:hover {
+  cursor: not-allowed;
 }
+
+.js-upgrade-loading .js-upgrade-plan-btn:disabled {
+  cursor: progress;
+}
+
+.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="current"],
+.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="current"]:hover {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+  opacity: 1;
+}
+
+.js-upgrade-mode .pricing-card .js-upgrade-plan-btn[data-upgrade-state="current"] {
+  color: var(--gv-ink);
+}
+
+.js-upgrade-mode .pricing-card.featured .js-upgrade-plan-btn[data-upgrade-state="current"] {
+  color: #ffffff;
+}
+
+.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="downgrade"],
+.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="downgrade"]:hover {
+  background: #F1F3F5;
+  border-color: transparent;
+  color: var(--gv-muted);
+  opacity: 1;
+}
+
+.comparison-table thead th.current-plan {
+  background: var(--gv-tint);
+}
+
 .comparison-table thead .js-upgrade-actions-row th {
   padding-top: 10px;
   padding-bottom: 14px;
 }
+
 .comparison-table thead .js-upgrade-actions-row .pricing-btn {
   width: 100%;
   padding: 10px 14px;
   font-size: 14px;
 }
 
-/* Upgrade mode (pricing opened from the admin panel with an upgrade_token) */
-.js-upgrade-mode .pricing-btn.js-upgrade-plan-btn:disabled,
-.js-upgrade-mode .pricing-btn.js-upgrade-plan-btn:disabled:hover {
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-.js-upgrade-loading .js-upgrade-plan-btn:disabled {
-  cursor: progress;
-}
-.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="current"],
-.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="current"]:hover {
-  background: transparent;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  opacity: 1;
-}
-.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="downgrade"],
-.js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="downgrade"]:hover {
-  background: color-mix(in srgb, var(--default-color), transparent 92%);
-  border-color: transparent;
-  color: color-mix(in srgb, var(--default-color), transparent 35%);
-  opacity: 1;
-}
-.pricing-card.is-downgrade {
-  opacity: 0.8;
-}
-.pricing-card .current-plan-badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  background: var(--accent-color);
-  color: var(--contrast-color);
-  padding: 6px 20px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-.pricing-card.current-plan .featured-badge {
-  display: none;
-}
 .upgrade-mode-bar {
   display: flex;
   justify-content: flex-start;
   margin-bottom: 20px;
 }
+
 .upgrade-mode-bar.d-none,
 .upgrade-expired-alert.d-none {
   display: none !important;
 }
+
 .upgrade-back-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--gv-ink);
 }
+
 .upgrade-back-link:hover {
   text-decoration: underline;
 }
+
 .upgrade-expired-alert {
   display: flex;
   align-items: flex-start;
@@ -4762,242 +5028,11 @@ section,
   color: #7a4b00;
   font-weight: 500;
 }
+
 .upgrade-expired-alert i {
   font-size: 18px;
   line-height: 1.4;
   flex-shrink: 0;
-}
-
-
-.pricing-card .featured-badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #afafaf 0%, #000000 100%);
-  color: white;
-  padding: 6px 20px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.pricing-header h3 {
-  font-size: 28px;
-  font-weight: 700;
-  margin-bottom: 15px;
-  color: var(--heading-color);
-}
-
-.pricing-header .pricing-description {
-  font-size: 14px;
-  color: var(--default-color);
-  line-height: 1.6;
-  margin-bottom: 25px;
-  min-height: 60px;
-}
-
-.pricing-price {
-  margin-bottom: 35px;
-  padding-bottom: 25px;
-  border-bottom: 2px solid color-mix(in srgb, var(--default-color), transparent 90%);
-}
-
-.pricing-price .price-wrapper {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-
-.pricing-price .currency {
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--heading-color);
-  margin-right: 5px;
-}
-
-/* Arabic: "جنيه" follows the number */
-.pricing-price .currency.currency--after {
-  margin-right: 0;
-  margin-inline-start: 8px;
-  font-size: 22px;
-}
-
-.pricing-price .amount {
-  font-size: 56px;
-  font-weight: 700;
-  color: var(--heading-color);
-  line-height: 1;
-}
-
-.pricing-price .period {
-  font-size: 16px;
-  color: var(--default-color);
-  margin-left: 8px;
-}
-
-.pricing-price .yearly-total,
-.pricing-price .price-alternative {
-  text-align: center;
-  font-size: 14px;
-  color: var(--default-color);
-  font-weight: 500;
-  margin-top: 10px;
-}
-
-.pricing-features {
-  flex-grow: 1;
-  margin-bottom: 30px;
-}
-
-.pricing-features ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.pricing-features ul li {
-  padding: 12px 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  font-size: 15px;
-  color: var(--default-color);
-  align-items: center;
-}
-
-.pricing-features ul li i {
-  color: #4CAF50;
-  font-size: 18px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.pricing-feature-line {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-
-.pricing-feature-limit {
-  font-size: 13px;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--default-color), transparent 28%);
-  line-height: 1.3;
-}
-
-.pricing-footer {
-  margin-top: auto;
-}
-
-.pricing-btn {
-  display: block;
-  width: 100%;
-  padding: 15px 30px;
-  background: var(--accent-color);
-  color: var(--contrast-color);
-  border: 2px solid var(--accent-color);
-  border-radius: 50px;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: center;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.pricing-btn:hover {
-  background: transparent;
-  color: var(--accent-color);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-.pricing-btn.btn-featured {
-  border: 2px solid transparent;
-  color: white;
-}
-
-.pricing-btn.btn-featured:hover {
-  background: transparent;
-  border-color: #000000;
-  color: #000000;
-}
-
-.pricing-note {
-  text-align: center;
-  margin-top: 50px;
-  padding: 20px;
-  background: color-mix(in srgb, var(--accent-color), transparent 95%);
-  border-radius: 12px;
-}
-
-.pricing-note p {
-  margin: 0;
-  color: var(--default-color);
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.pricing-note i {
-  color: var(--accent-color);
-  font-size: 18px;
-}
-
-/* Trial Period Styles */
-.trial-period {
-  text-align: center;
-  margin-top: 15px;
-}
-
-.trial-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-  animation: pulse 2s infinite;
-}
-
-.trial-badge i {
-  font-size: 16px;
-}
-
-@keyframes pulse {
-  0% {
-    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-  }
-  50% {
-    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.5);
-  }
-  100% {
-    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-  }
-}
-
-/* Responsive Styles */
-@media (max-width: 992px) {
-  .pricing-card.featured {
-    transform: scale(1);
-  }
-
-  .pricing-card.featured:hover {
-    transform: scale(1) translateY(-10px);
-  }
 }
 
 @media (max-width: 768px) {
@@ -5006,23 +5041,26 @@ section,
   }
 
   .pricing-card {
-    padding: 30px 20px;
+    padding: 28px 22px;
   }
 
-  .pricing-header h3 {
-    font-size: 24px;
-  }
-
-  .pricing-price .amount {
+  .pricing-price .amount,
+  .pricing-price .currency {
     font-size: 42px;
   }
 
-  .pricing-toggle .toggle-wrapper {
-    padding: 6px 15px;
+  .pricing-price .currency.currency--after {
+    font-size: 20px;
   }
 
-  .pricing-toggle .toggle-label {
+  .pricing-toggle__option {
+    padding: 9px 16px;
     font-size: 14px;
+  }
+
+  [dir="rtl"] .pricing-toggle__option {
+    padding: 8px 18px;
+    font-size: 15px;
   }
 }
 
@@ -5041,11 +5079,10 @@ section,
 }
 
 .comparison-table-wrapper {
-  background: color-mix(in srgb, var(--background-color), white 6%);
-  border-radius: 24px;
+  background: #ffffff;
+  border-radius: 20px;
   padding: 30px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--gv-border);
   overflow-x: auto;
   overflow-y: visible;
   position: relative;
@@ -5078,7 +5115,7 @@ section,
   padding: 18px 20px;
   text-align: center;
   font-size: 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--gv-border);
 }
 
 .comparison-table th:first-child,
@@ -5098,22 +5135,22 @@ section,
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--gv-border-strong);
 }
 
 .comparison-table tbody tr:nth-child(odd) {
-  background: rgba(255, 255, 255, 0.9);
-  color: #121212;
+  background: #ffffff;
+  color: var(--gv-ink);
 }
 
 .comparison-table tbody tr:nth-child(even) {
-  background: rgba(245, 245, 245, 0.95);
-  color: #121212;
+  background: #F7F8FA;
+  color: var(--gv-ink);
 }
 
 .comparison-table tbody tr:hover {
-  background: color-mix(in srgb, var(--accent-color), white 80%);
-  color: #000;
+  background: #F0F2F5;
+  color: var(--gv-ink);
 }
 
 .comparison-table .feature-label {
@@ -5131,7 +5168,7 @@ section,
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--accent-color);
+  color: var(--gv-muted);
   font-size: 18px;
   padding: 0;
   line-height: 1;
@@ -5217,13 +5254,13 @@ section,
 }
 
 .compare-icon-true {
-  background: rgba(32, 201, 151, 0.12);
-  color: #12a676;
+  background: var(--gv-tint);
+  color: var(--gv-accent);
 }
 
 .compare-icon-false {
-  background: rgba(255, 102, 102, 0.18);
-  color: #d64545;
+  background: #F1F3F5;
+  color: var(--gv-muted);
 }
 
 .compare-cell-branch {
@@ -5272,7 +5309,7 @@ section,
 .comparison-empty p {
   margin: 0;
   font-size: 16px;
-  color: var(--body-color);
+  color: var(--default-color);
 }
 
 .comparison-empty i {
@@ -5311,18 +5348,18 @@ section,
   .comparison-table tr {
     margin-bottom: 20px;
     border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--gv-border);
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.01);
+    background: #ffffff;
   }
 
   .comparison-table td {
     text-align: left;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid var(--gv-border);
     position: relative;
     padding-left: 140px;
-    background: rgba(255, 255, 255, 0.9);
-    color: #121212;
+    background: #ffffff;
+    color: var(--gv-ink);
   }
 
   .comparison-table td::before {
@@ -5335,7 +5372,7 @@ section,
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-size: 13px;
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--gv-muted);
   }
 
   [dir="rtl"] .comparison-table td {
@@ -5661,7 +5698,7 @@ section,
 .faq-cta .faq-cta-hint {
   font-size: 0.9rem;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--default-color), transparent 28%);
+  color: var(--muted-color);
   margin: 0;
   max-width: 28rem;
 }
@@ -6251,7 +6288,7 @@ section,
 
 .hero .hero-cta-note {
   font-size: 13px;
-  color: #6b6b6b;
+  color: var(--muted-color);
 }
 
 .hero .hero-cta-alt {
@@ -6275,4 +6312,259 @@ section,
 .hero .hero-cta-alt i {
   color: #25d366;
   font-size: 1.1rem;
+}
+
+/*--------------------------------------------------------------
+# Refined style (fonts, type scale, buttons, links, fields)
+# Same white & black site: Readex Pro headings, Inter / IBM Plex
+# Sans Arabic body, one green accent (--gv-accent) for primary
+# buttons, links and check icons. Tokens are in :root at the top.
+--------------------------------------------------------------*/
+
+/* Type scale: H1 56, H2 40, H3 24, body 17 (18 in Arabic), small 14 */
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 56px;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+small,
+.small {
+  font-size: 14px;
+}
+
+.hero .hero-content h1 {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.section-title h2 {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.section-title p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--default-color);
+  max-width: 620px;
+}
+
+/* Eyebrow above section titles ("Pricing") */
+.section-title .subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gv-accent);
+  margin-bottom: 10px;
+}
+
+.section-title .subtitle::after {
+  content: none;
+}
+
+.section-title h2 {
+  margin-bottom: 14px;
+}
+
+/* Arabic: no tracking, taller lines, one size up for running text */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .hero .hero-content h1,
+[dir="rtl"] .section-title h2 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+[dir="rtl"] .section-title .subtitle {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 15px;
+}
+
+[dir="rtl"] .section-title p {
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+  h1,
+  .hero .hero-content h1 {
+    font-size: 36px;
+  }
+
+  h2,
+  .section-title h2 {
+    font-size: 30px;
+  }
+
+  .section-title p {
+    font-size: 17px;
+  }
+
+  [dir="rtl"] .section-title p {
+    font-size: 18px;
+  }
+}
+
+/* Links in running text */
+main p a:not([class]),
+main li a:not([class]),
+.form-privacy-notice a,
+.faq-accordion .accordion-body a {
+  color: var(--gv-accent);
+}
+
+main p a:not([class]):hover,
+main li a:not([class]):hover,
+.form-privacy-notice a:hover,
+.faq-accordion .accordion-body a:hover {
+  color: var(--gv-accent-hover);
+}
+
+/* Buttons: 12px radius, weight 600, no lift.
+   Primary = green, Secondary = white with a grey border, Dark = ink. */
+.hero .hero-cta .btn-primary,
+.contact .form-wrapper .submit-btn,
+.faq-cta .btn-faq-primary,
+.book-demo .book-demo-fallback .primary-action,
+.btn-demo,
+.about .cta-section .btn-outline,
+.navmenu .nav-register-btn,
+.home-compare-btn,
+.portfolio .portfolio-conclusion .conclusion-content .conclusion-actions .primary-action,
+.cookie-btn {
+  border-radius: 12px;
+  font-family: var(--default-font);
+  font-weight: 600;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.hero .hero-cta .btn-primary,
+.contact .form-wrapper .submit-btn,
+.faq-cta .btn-faq-primary,
+.book-demo .book-demo-fallback .primary-action {
+  background: var(--gv-accent);
+  border: 1px solid var(--gv-accent);
+  color: #ffffff;
+}
+
+.hero .hero-cta .btn-primary:hover,
+.hero .hero-cta .btn-primary:focus-visible,
+.contact .form-wrapper .submit-btn:hover,
+.faq-cta .btn-faq-primary:hover,
+.faq-cta .btn-faq-primary:focus-visible,
+.book-demo .book-demo-fallback .primary-action:hover,
+.book-demo .book-demo-fallback .primary-action:focus-visible {
+  background: var(--gv-accent-hover);
+  border-color: var(--gv-accent-hover);
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-demo,
+.about .cta-section .btn-outline,
+.cookie-btn-secondary {
+  background: #ffffff;
+  border: 1px solid var(--gv-border-strong);
+  color: var(--gv-ink);
+}
+
+.btn-demo:hover,
+.btn-demo:focus-visible,
+.about .cta-section .btn-outline:hover,
+.cookie-btn-secondary:hover {
+  background: #F3F4F6;
+  border-color: var(--gv-ink);
+  color: var(--gv-ink);
+  transform: none;
+}
+
+.navmenu .nav-register-btn,
+.home-compare-btn,
+.portfolio .portfolio-conclusion .conclusion-content .conclusion-actions .primary-action,
+.cookie-btn-primary {
+  background: var(--gv-ink);
+  border: 1px solid var(--gv-ink);
+  color: #ffffff;
+}
+
+.navmenu .nav-register-btn:hover,
+.home-compare-btn:hover,
+.home-compare-btn:focus-visible,
+.portfolio .portfolio-conclusion .conclusion-content .conclusion-actions .primary-action:hover,
+.cookie-btn-primary:hover {
+  background: #2A2E35;
+  border-color: #2A2E35;
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+
+.hero .hero-cta .btn-primary:focus-visible,
+.contact .form-wrapper .submit-btn:focus-visible,
+.faq-cta .btn-faq-primary:focus-visible,
+.book-demo .book-demo-fallback .primary-action:focus-visible,
+.btn-demo:focus-visible,
+.about .cta-section .btn-outline:focus-visible,
+.navmenu .nav-register-btn:focus-visible,
+.home-compare-btn:focus-visible,
+.cookie-btn:focus-visible {
+  outline: 2px solid var(--gv-accent);
+  outline-offset: 2px;
+}
+
+/* Feature cards: flat 1px border like the pricing cards, no lift */
+.services .service-item {
+  border: 1px solid var(--gv-border);
+  border-radius: 16px;
+}
+
+.services .service-item:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--gv-border-strong);
+}
+
+/* Contact form fields */
+.contact .form-wrapper .form-group input,
+.contact .form-wrapper .form-group select,
+.contact .form-wrapper .form-group textarea {
+  border-color: var(--gv-border-strong);
+  border-radius: 12px;
+  color: var(--gv-ink);
+}
+
+.contact .form-wrapper .form-group input:focus,
+.contact .form-wrapper .form-group select:focus,
+.contact .form-wrapper .form-group textarea:focus {
+  border-color: var(--gv-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gv-accent), transparent 82%);
+}
+
+.contact .form-wrapper .custom-checkbox-container input[type="checkbox"]:checked ~ .checkmark {
+  background-color: var(--gv-accent);
+  border-color: var(--gv-accent);
 }

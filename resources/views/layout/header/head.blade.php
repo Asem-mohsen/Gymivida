@@ -138,7 +138,7 @@
     <!-- Primary Meta Tags -->
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="robots" content="{{ $robots }}">
-    <meta name="theme-color" content="#313131">
+    <meta name="theme-color" content="#111111">
 
     @if($isIndexable)
     <!-- Canonical URL + language alternates -->
@@ -193,11 +193,10 @@
     <link href="{{ asset('assets/img/logo/favicon/favicon-180x180.png') }}?v=2" rel="apple-touch-icon" sizes="180x180">
     <link href="{{ asset('assets/img/logo/favicon/favicon-192x192.png') }}?v=2" rel="icon" type="image/png" sizes="192x192">
 
-    <!-- Fonts (non-blocking, font-display: swap) -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Montserrat:wght@500;700;900&family=Poppins:wght@400;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    @if($currentLocale === 'ar')
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    @endif
+    <!-- Fonts: one request for both locales (non-blocking, font-display: swap).
+         Readex Pro = headings (EN + AR), Inter = EN body/nav, IBM Plex Sans Arabic = AR body/nav;
+         unicode-range keeps each page downloading only the files it renders. -->
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
 
     <!-- Vendor CSS Files -->
     <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -209,10 +208,7 @@
     @endif
     <link href="{{ asset('assets/css/toastr.min.css') }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Montserrat:wght@500;700;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-        @if($currentLocale === 'ar')
-            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-        @endif
+        <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
         <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
         <link href="{{ asset('assets/vendor/aos/aos.css') }}" rel="stylesheet">
         @if($routeName === 'home')

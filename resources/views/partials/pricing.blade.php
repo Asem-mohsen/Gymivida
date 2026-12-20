@@ -4,10 +4,21 @@
   $upgradeMode is true only when the request carries ?upgrade_token= (UpgradeMode::fromRequest):
   the upgrade bar, buttons and script are not rendered at all otherwise.
   $showSectionTitle: false on the pricing page, which has its own H1.
+
+  Card copy ("who it's for", lead line, five highlights) comes from lang/{locale}/pricing_plans.php,
+  keyed by the plan's English name; the full feature list is only in the comparison table.
+  Yearly is the default billing period: the server renders yearly prices, pricing-scripts swaps them.
 --}}
 @php
   $upgradeMode = $upgradeMode ?? false;
   $showSectionTitle = $showSectionTitle ?? true;
+  $locale = app()->getLocale();
+  $isHome = request()->routeIs('home');
+  // Arabic copy writes the trial numbers in Arabic-Indic digits ("٦٠ يومًا"); prices stay Western.
+  $localDigits = fn ($n) => $locale === 'ar' ? strtr((string) $n, ['0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤', '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩']) : (string) $n;
+  $trialDays = (int) $products->pluck('trial_period_days')->filter(fn ($d) => (int) $d > 0)->min();
+  $saveLabel = __('pricing.yearly_save', ['percent' => $localDigits($averageDiscount ?? 17)]);
+  $talkHref = $isHome ? '#book-demo' : route('home', ['locale' => $currentLocale]).'#book-demo';
 @endphp
 <!-- Pricing Section -->
 <section id="pricing" class="pricing section light-background">
@@ -25,25 +36,19 @@
 
   <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-    <!-- Billing Toggle -->
-    <div class="pricing-toggle" data-aos="fade-up" data-aos-delay="200">
-      <div class="toggle-wrapper">
-        <span class="toggle-label" id="monthlyLabel">{{ __('pricing.monthly') }}</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="billingToggle" aria-labelledby="monthlyLabel yearlyLabel">
-          <span class="toggle-slider"></span>
-        </label>
-        <span class="toggle-label" id="yearlyLabel">{{ __('pricing.yearly') }} <span class="badge">{{ __('pricing.save') }} {{ $averageDiscount ?? 17 }}%</span></span>
-      </div>
+    @if($trialDays > 0)
+    <!-- One trial banner for every plan -->
+    <div class="pricing-trial-banner">
+      <svg class="pricing-trial-banner__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <p><strong>{{ __('pricing.trial_banner_strong', ['days' => $localDigits($trialDays)]) }}</strong> {{ __('pricing.trial_banner_rest', ['next' => $localDigits($trialDays + 1)]) }}</p>
     </div>
+    @endif
 
-    <!-- No-Payment Trial Highlight -->
-    <div class="pricing-trial-highlight" data-aos="fade-up" data-aos-delay="250">
-      <div class="pricing-trial-highlight-inner">
-        <i class="bi bi-shield-check"></i>
-        <div class="pricing-trial-highlight-text">
-          <strong>{{ __('pricing.no_payment_required') }}</strong>
-        </div>
+    <!-- Billing toggle: two real buttons, aria-pressed; yearly by default -->
+    <div class="pricing-toggle">
+      <div class="pricing-toggle__group" role="group" aria-label="{{ __('pricing.billing_period') }}" id="billingToggle" data-billing="yearly">
+        <button type="button" class="pricing-toggle__option" data-billing="monthly" aria-pressed="false">{{ __('pricing.monthly') }}</button>
+        <button type="button" class="pricing-toggle__option" data-billing="yearly" aria-pressed="true">{{ __('pricing.yearly') }} <span class="pricing-toggle__save">{{ $saveLabel }}</span></button>
       </div>
     </div>
 
@@ -62,13 +67,39 @@
     @endif
 
     <!-- Pricing Cards -->
-    <div class="row gy-4 justify-content-center" data-aos="fade-up" data-aos-delay="300">
+    <div class="row gy-4 justify-content-center pricing-cards">
 
       @foreach($products as $index => $product)
-        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ 300 + ($index * 100) }}">
-          <div class="pricing-card {{ $product->name === 'Professional' ? 'featured' : '' }}" data-plan-id="{{ $product->id }}" data-plan-name="{{ $product->getTranslation('name', 'en') }}">
+        @php
+          $planEnName = $product->getTranslation('name', 'en');
+          $planSlug = str($planEnName)->lower()->replace(' ', '-')->toString();
+          $isFeatured = $planEnName === 'Professional';
+          $isEnterprise = $planEnName === 'Enterprise';
+          $copyKey = 'pricing_plans.'.str($planEnName)->lower()->replace(' ', '_')->toString();
+          $copy = trans()->has($copyKey) ? __($copyKey) : null;
+          $previous = $index > 0 ? $products->values()->get($index - 1) : null;
+          $who = $copy['who'] ?? $product->getTranslation('description', $locale);
+          $lead = isset($copy['lead']) ? str_replace(':plan', $previous?->getTranslation('name', $locale) ?? '', $copy['lead']) : null;
+          $highlights = $copy['highlights']
+              ?? $product->features->take(5)->map(fn ($f) => $f->getTranslation('name', $locale))->all();
+          $branchFeature = $product->features->first(fn ($f) => in_array($f->key ?? '', ['multi_branch_management', 'multi-branch_management'], true));
+          $branchLimit = $branchFeature?->pivot?->limit;
+          $branchChip = $branchFeature === null ? null
+              : (($branchLimit !== null && $branchLimit !== '')
+                  ? __('pricing.branch_limit_up_to', ['count' => $localDigits((int) $branchLimit)])
+                  : __('pricing.branch_limit_unlimited'));
+          $hasYearly = (float) $product->yearly_price > 0;
+          $monthlyAmount = number_format((float) $product->monthly_price, 0);
+          $yearlyAmount = $hasYearly ? number_format((float) $product->yearly_price / 12, 0) : $monthlyAmount;
+          $yearlyLine = $hasYearly
+              ? __('pricing.billed_yearly_total', ['amount' => \App\Support\Money::format($product->yearly_price, $product->currency)])
+              : __('pricing.billed_monthly');
+          $monthlyLine = __('pricing.billed_monthly');
+        @endphp
+        <div class="col-lg-4 col-md-6">
+          <article class="pricing-card {{ $isFeatured ? 'featured' : '' }}" data-plan-id="{{ $product->id }}" data-plan-name="{{ $planEnName }}" aria-labelledby="plan-name-{{ $product->id }}">
 
-            @if($product->getTranslation('name', 'en') === 'Professional')
+            @if($isFeatured)
               <div class="featured-badge">{{ __('pricing.most_popular') }}</div>
             @endif
             @if($upgradeMode)
@@ -76,80 +107,48 @@
             @endif
 
             <div class="pricing-header">
-              <h3>{{ $product->getTranslation('name', app()->getLocale()) }}</h3>
-              <p class="pricing-description">{{ $product->getTranslation('description', app()->getLocale()) }}</p>
+              <h3 id="plan-name-{{ $product->id }}">{{ $product->getTranslation('name', $locale) }}</h3>
+              @if($who)
+                <p class="pricing-description">{{ $who }}</p>
+              @endif
+              @if($branchChip)
+                <p class="pricing-branch-chip">{{ $branchChip }}</p>
+              @endif
             </div>
 
             <div class="pricing-price">
-              <div class="price-wrapper">
+              <p class="price-wrapper">
                 @unless(\App\Support\Money::labelAfter())
                   <span class="currency">{{ \App\Support\Money::label($product->currency) }}</span>
                 @endunless
-                <span class="amount monthly-price">{{ number_format($product->monthly_price, 0) }}</span>
-                <span class="amount yearly-price" style="display: none;">{{ number_format($product->yearly_price / 12, 0) }}</span>
+                <span class="amount js-price-amount" data-monthly="{{ $monthlyAmount }}" data-yearly="{{ $yearlyAmount }}">{{ $yearlyAmount }}</span>
                 @if(\App\Support\Money::labelAfter())
                   <span class="currency currency--after">{{ \App\Support\Money::label($product->currency) }}</span>
                 @endif
-                <span class="period">
-                  <span class="monthly-period">{{ __('pricing.month') }}</span>
-                  <span class="yearly-period" style="display: none;">{{ __('pricing.month') }}</span>
-                </span>
-              </div>
-              @php
-                $priceArgs = [
-                    'monthly' => \App\Support\Money::format($product->monthly_price, $product->currency),
-                    'yearly_monthly' => \App\Support\Money::format($product->yearly_price / 12, $product->currency),
-                    'yearly' => \App\Support\Money::format($product->yearly_price, $product->currency),
-                ];
-              @endphp
-              @if((float) $product->yearly_price > 0)
-                {{-- Both prices spelled out under the big number, whichever toggle is on --}}
-                <div class="price-alternative monthly-total">{{ __('pricing.or_yearly', $priceArgs) }}</div>
-                <div class="yearly-total" style="display: none;">{{ __('pricing.billed_yearly_or_monthly', $priceArgs) }}</div>
-              @endif
-              @if($product->trial_period_days > 0)
-                <div class="trial-period">
-                  <span class="trial-badge">
-                    <i class="bi bi-gift"></i>
-                    {{ __('pricing.days_free_trial', ['days' => $product->trial_period_days]) }}
-                  </span>
-                </div>
-              @endif
+                <span class="period">{{ __('pricing.month') }}</span>
+              </p>
+              <p class="pricing-billing-line js-billing-line" data-monthly="{{ $monthlyLine }}" data-yearly="{{ $yearlyLine }}">{{ $yearlyLine }}</p>
             </div>
 
             <div class="pricing-features">
+              @if($lead)
+                <p class="pricing-features-lead">{{ $lead }}</p>
+              @endif
               <ul>
-                @foreach($product->features as $feature)
-                  @php
-                    $isMultiBranchFeature = in_array($feature->key ?? '', ['multi_branch_management', 'multi-branch_management'], true);
-                    $branchLimit = $feature->pivot->limit ?? null;
-                  @endphp
+                @foreach($highlights as $highlight)
                   <li>
-                    <i class="bi bi-check-circle-fill"></i>
-                    <span class="pricing-feature-line">
-                      <span class="pricing-feature-name">{{ $feature->getTranslation('name', app()->getLocale()) }}</span>
-                      @if($isMultiBranchFeature)
-                        @if($branchLimit !== null && $branchLimit !== '')
-                          <span class="pricing-feature-limit">{{ __('pricing.branch_limit_up_to', ['count' => (int) $branchLimit]) }}</span>
-                        @else
-                          <span class="pricing-feature-limit">{{ __('pricing.branch_limit_unlimited') }}</span>
-                        @endif
-                      @endif
-                    </span>
+                    <svg class="pricing-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
+                    <span>{{ $highlight }}</span>
                   </li>
                 @endforeach
               </ul>
             </div>
 
             <div class="pricing-footer">
-              @php
-                $planEnName = $product->getTranslation('name', 'en');
-                $planSlug = str($planEnName)->lower()->replace(' ', '-')->toString();
-              @endphp
               @if($upgradeMode)
               <button
                 type="button"
-                class="pricing-btn js-upgrade-plan-btn {{ $planEnName === 'Professional' ? 'btn-featured' : '' }}"
+                class="pricing-btn js-upgrade-plan-btn {{ $isFeatured ? 'btn-featured' : '' }}"
                 data-plan-id="{{ $product->id }}"
                 data-plan-name="{{ $planEnName }}"
                 data-upgrade-label="{{ __('pricing.upgrade_to_this_plan') }}"
@@ -158,33 +157,38 @@
               >
                 {{ __('pricing.upgrade_to_this_plan') }}
               </button>
+              @elseif($isEnterprise)
+              <a href="{{ $talkHref }}" class="pricing-btn" data-book-demo-placement="pricing_enterprise">
+                {{ __('pricing.talk_to_us') }}
+              </a>
               @else
-              <a href="{{ route('registration.show', ['locale' => $currentLocale, 'plan' => $planSlug]) }}" class="pricing-btn js-get-started {{ $planEnName === 'Professional' ? 'btn-featured' : '' }}" data-plan-slug="{{ $planSlug }}">
-                {{ __('registration.start_free_trial') }}
+              <a href="{{ route('registration.show', ['locale' => $currentLocale, 'plan' => $planSlug, 'billing' => 'yearly']) }}" class="pricing-btn js-get-started {{ $isFeatured ? 'btn-featured' : '' }}" data-plan-slug="{{ $planSlug }}">
+                {{ __('pricing.start_free_trial') }}
               </a>
               @endif
             </div>
 
-          </div>
+          </article>
         </div>
       @endforeach
 
     </div>
 
-    <!-- Pricing Note -->
-    <div class="pricing-note" data-aos="fade-up" data-aos-delay="600">
-      <p><i class="bi bi-info-circle"></i> {{ __('pricing.all_plans_note') }}
-        @if($demoDocumentation && $demoDocumentation->file_path)
-          <a href="{{ $demoDocumentation->file_url }}" class="text-decoration-underline fw-semibold" download="{{ $demoDocumentation->file_name ?: basename($demoDocumentation->file_path) }}">{{ __('pricing.download_demo_link') }}</a>.
-        @endif
-      </p>
-    </div>
+    <!-- Under the cards -->
+    <p class="pricing-footnote">
+      {{ __('pricing.plans_footnote') }}
+      <a href="#pricing-compare" class="pricing-footnote__link">{{ __('pricing.compare_all_features') }}&nbsp;<span aria-hidden="true">{{ $direction === 'rtl' ? '←' : '→' }}</span></a>
+      @if($demoDocumentation && $demoDocumentation->file_path)
+        <br><a href="{{ $demoDocumentation->file_url }}" class="pricing-footnote__link" download="{{ $demoDocumentation->file_name ?: basename($demoDocumentation->file_path) }}">{{ __('pricing.download_demo_link') }}</a>
+      @endif
+    </p>
 
-    <div class="demo-cta" data-aos="fade-up">
+    <div class="demo-cta">
       <p>{{ __('interactive_demo.pricing_note') }}</p>
       <a href="{{ route('demo.show', ['locale' => $currentLocale, 'source' => 'pricing_page']) }}" class="btn-demo" data-demo-placement="pricing">
         <i class="bi bi-play-circle" aria-hidden="true"></i> {{ __('interactive_demo.cta') }}
-      </a>        </div>
+      </a>
+    </div>
 
   </div>
 

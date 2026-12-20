@@ -47,7 +47,7 @@
       var billing = document.getElementById('billingToggle');
       window.gvTrack('select_plan', {
         plan: link.dataset.planSlug,
-        billing: billing && billing.checked ? 'yearly' : 'monthly',
+        billing: billing && billing.dataset.billing === 'monthly' ? 'monthly' : 'yearly',
         link_location: sectionOf(link)
       });
       return;

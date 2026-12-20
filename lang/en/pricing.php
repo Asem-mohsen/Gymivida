@@ -2,18 +2,28 @@
 
 return [
     'subtitle' => 'Pricing',
-    'title' => 'Choose Your Plan',
-    'description' => 'Flexible pricing options designed to fit gyms of all sizes — from boutique fitness studios to multi-branch chains. Start growing smarter today.',
+    'title' => 'Choose your plan',
+    'description' => 'From boutique studios to multi-branch chains. Pick by how many branches you run.',
     'monthly' => 'Monthly',
     'yearly' => 'Yearly',
-    'save' => 'Save',
-    'most_popular' => 'Most Popular',
+    'most_popular' => 'Most popular',
     // Currency as shown in body copy (structured data keeps the ISO code)
     'currency_labels' => ['EGP' => 'EGP'],
     'month' => '/month',
-    // Under the big price: both prices spelled out, e.g. "or EGP 2,500/month billed yearly as EGP 30,000"
-    'or_yearly' => 'or :yearly_monthly/month billed yearly as :yearly',
-    'billed_yearly_or_monthly' => 'Billed yearly as :yearly. Or :monthly/month billed monthly.',
+    // Billing toggle: "Yearly · save 17%"
+    'billing_period' => 'Billing period',
+    'yearly_save' => '· save :percent%',
+    // One muted line under the price, matching the toggle
+    'billed_yearly_total' => ':amount billed yearly',
+    'billed_monthly' => 'Billed monthly',
+    // One banner above the toggle (:days is the plans' trial length, :next the first paid day)
+    'trial_banner_strong' => 'Every plan is free for :days days.',
+    'trial_banner_rest' => 'No card, no payment until day :next.',
+    'start_free_trial' => 'Start free trial',
+    'talk_to_us' => 'Talk to us',
+    // Under the cards
+    'plans_footnote' => 'Free onboarding and updates on every plan. Taxes shown on the invoice.',
+    'compare_all_features' => 'Compare all features',
     // /{locale}/pricing
     'breadcrumb' => 'Pricing',
     'page_title' => 'Gymivida plans and prices',
@@ -30,7 +40,6 @@ return [
     'upgrading' => 'Upgrading...',
     'upgrade_request_sent' => 'Upgrade request received. We’ll apply it shortly.',
     'upgrade_failed' => 'Upgrade failed. Please try again.',
-    'all_plans_note' => 'All plans include free onboarding support and regular updates.',
     'download_demo_link' => 'Click here to download a demo',
     'compare_subtitle' => 'Compare Plans',
     'compare_title' => 'Feature Breakdown',
@@ -42,5 +51,4 @@ return [
     'branch_limit_unlimited' => 'Unlimited branches',
     'included_with_branch_limit' => 'Included: up to :count branches',
     'included_unlimited_branches' => 'Included: unlimited branches',
-    'no_payment_required' => 'No payments required upfront. Payments start only after your trial period ends — try everything risk-free first.',
 ];

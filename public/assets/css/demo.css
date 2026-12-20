@@ -162,7 +162,7 @@
 
 [dir="rtl"] .demo-field input,
 [dir="rtl"] .demo-field select {
-  font-family: "Cairo", var(--default-font);
+  font-family: var(--default-font);
 }
 
 .demo-field input:focus,
