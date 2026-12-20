@@ -86,7 +86,7 @@
           $branchLimit = $branchFeature?->pivot?->limit;
           $branchChip = $branchFeature === null ? null
               : (($branchLimit !== null && $branchLimit !== '')
-                  ? __('pricing.branch_limit_up_to', ['count' => $localDigits((int) $branchLimit)])
+                  ? trans_choice('pricing.branch_limit_up_to', (int) $branchLimit, ['count' => $localDigits((int) $branchLimit)])
                   : __('pricing.branch_limit_unlimited'));
           $hasYearly = (float) $product->yearly_price > 0;
           $monthlyAmount = number_format((float) $product->monthly_price, 0);
@@ -271,8 +271,8 @@
                             <span
                               class="compare-branch-caption"
                               role="img"
-                              aria-label="{{ __('pricing.included_with_branch_limit', ['count' => (int) $planBranchLimit]) }}"
-                            >{{ __('pricing.branch_limit_up_to', ['count' => (int) $planBranchLimit]) }}</span>
+                              aria-label="{{ trans_choice('pricing.included_with_branch_limit', (int) $planBranchLimit, ['count' => (int) $planBranchLimit]) }}"
+                            >{{ trans_choice('pricing.branch_limit_up_to', (int) $planBranchLimit, ['count' => (int) $planBranchLimit]) }}</span>
                           @else
                             <span
                               class="compare-branch-caption"

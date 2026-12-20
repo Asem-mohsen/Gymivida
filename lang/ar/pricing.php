@@ -47,8 +47,9 @@ return [
     'feature' => 'الميزة',
     'included' => 'مشمول',
     'not_included' => 'غير مشمول',
-    'branch_limit_up_to' => 'حتى :count فرعًا',
+    // Arabic number agreement: 3–10 take the plural (فروع), 11+ take فرعًا. Used with trans_choice().
+    'branch_limit_up_to' => '{1} حتى فرع واحد|{2} حتى فرعين|[3,10] حتى :count فروع|[11,*] حتى :count فرعًا',
     'branch_limit_unlimited' => 'فروع غير محدودة',
-    'included_with_branch_limit' => 'مشمول: حتى :count فرعًا',
+    'included_with_branch_limit' => '{1} مشمول: حتى فرع واحد|{2} مشمول: حتى فرعين|[3,10] مشمول: حتى :count فروع|[11,*] مشمول: حتى :count فرعًا',
     'included_unlimited_branches' => 'مشمول: فروع غير محدودة',
 ];

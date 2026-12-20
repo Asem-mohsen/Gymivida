@@ -144,6 +144,16 @@ class SiteRecheckTest extends TestCase
         $this->assertStringContainsString('>الأكثر طلبًا</div>', $html);
     }
 
+    public function test_arabic_branch_limits_agree_with_the_number(): void
+    {
+        app()->setLocale('ar');
+        $this->assertSame('حتى 4 فروع', trans_choice('pricing.branch_limit_up_to', 4, ['count' => 4]));
+        $this->assertSame('حتى 12 فرعًا', trans_choice('pricing.branch_limit_up_to', 12, ['count' => 12]));
+        $this->assertSame('مشمول: حتى 6 فروع', trans_choice('pricing.included_with_branch_limit', 6, ['count' => 6]));
+        app()->setLocale('en');
+        $this->assertSame('Up to 4 branches', trans_choice('pricing.branch_limit_up_to', 4, ['count' => 4]));
+    }
+
     public function test_faq_price_answer_matches_the_pricing_page(): void
     {
         $this->onePlan();

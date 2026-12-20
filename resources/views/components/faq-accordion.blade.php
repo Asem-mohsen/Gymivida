@@ -85,7 +85,7 @@
                   @if($branchFeature)
                     ·
                     @if($branchLimit !== null && $branchLimit !== '')
-                      {{ __('pricing.branch_limit_up_to', ['count' => (int) $branchLimit]) }}
+                      {{ trans_choice('pricing.branch_limit_up_to', (int) $branchLimit, ['count' => (int) $branchLimit]) }}
                     @else
                       {{ __('pricing.branch_limit_unlimited') }}
                     @endif
