@@ -9,14 +9,14 @@
  */
 return [
     'starter' => [
-        'who' => 'For single gyms and studios getting started.',
+        'who' => 'For small gyms and studios getting started.',
         'lead' => 'Run the day-to-day:',
         'highlights' => [
-            'QR & hardware check-in',
+            'QR check-in system',
             'Memberships and classes',
             'Staff, trainer and permission roles',
             'Reports and analytics',
-            'Gym scoring and your public gym page',
+            'Gym scoring, branding and customization',
         ],
     ],
     'professional' => [

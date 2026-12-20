@@ -108,7 +108,7 @@ class SiteRecheckTest extends TestCase
     public function test_known_plans_get_their_highlights_badge_and_ctas_in_both_languages(): void
     {
         Product::query()->update(['is_active' => false]);
-        foreach ([['Starter', 'الأساس', 3000], ['Professional', 'المحترف', 5000], ['Enterprise', 'النخبة', 9000]] as [$en, $ar, $monthly]) {
+        foreach ([['Starter', 'الأساسية', 3000], ['Professional', 'الاحترافية', 5000], ['Enterprise', 'المؤسسات', 9000]] as [$en, $ar, $monthly]) {
             Product::query()->forceCreate([
                 'name' => ['en' => $en, 'ar' => $ar],
                 'description' => ['en' => 'DB description', 'ar' => 'وصف'],
@@ -123,7 +123,7 @@ class SiteRecheckTest extends TestCase
 
         $html = $this->get('/en/pricing')->assertOk()->getContent();
         $this->assertSame(15, substr_count($html, 'class="pricing-check"'), 'exactly five highlights per card');
-        $this->assertStringContainsString('For single gyms and studios getting started.', $html);
+        $this->assertStringContainsString('For small gyms and studios getting started.', $html);
         $this->assertStringContainsString('Everything in Starter, plus:', $html);
         $this->assertStringContainsString('Everything in Professional, plus:', $html);
         $this->assertSame(1, substr_count($html, 'class="featured-badge"'));
@@ -138,7 +138,7 @@ class SiteRecheckTest extends TestCase
 
         $html = $this->get('/ar/pricing')->assertOk()->getContent();
         $this->assertSame(1, substr_count($html, 'pricing-card featured'), 'the featured card is found by its English name in Arabic too');
-        $this->assertStringContainsString('كل مميزات الأساس، بالإضافة إلى:', $html, 'lead line uses the plan name from the database');
+        $this->assertStringContainsString('كل مميزات الأساسية، بالإضافة إلى:', $html, 'lead line uses the plan name from the database');
         $this->assertStringContainsString('ابدأ التجربة المجانية', $html);
         $this->assertStringContainsString('كلّمنا', $html);
         $this->assertStringContainsString('>الأكثر طلبًا</div>', $html);

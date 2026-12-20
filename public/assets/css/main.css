@@ -32,7 +32,8 @@
 }
 
 /* Refined palette. The green accent is only for primary buttons, the featured plan's badge and
-   button, links and check icons; everything else stays white, grey and black. */
+   button, links, check icons and the section eyebrows above titles; everything else stays
+   white, grey and black. */
 :root {
   --gv-accent: #0B7A4B;
   --gv-accent-hover: #075C38;
@@ -4935,7 +4936,17 @@ section,
 }
 
 .pricing-card.is-downgrade {
-  opacity: 0.8;
+  /* Downgrade = a muted, light card; no opacity, so every text keeps its full contrast
+     (muted #5B6372 on #F7F8FA is 5.7:1). The featured (dark) card turns light too. */
+  --card-muted: var(--gv-muted);
+  --card-body: var(--gv-body);
+  --card-rule: var(--gv-border-strong);
+  --card-check: var(--gv-muted);
+  --card-chip-bg: #E9ECEF;
+  --card-chip-fg: var(--gv-body);
+  background: #F7F8FA;
+  border: 1px dashed var(--gv-border-strong);
+  color: var(--gv-ink);
 }
 
 .js-upgrade-loading .js-upgrade-plan-btn,
@@ -4971,8 +4982,8 @@ section,
 
 .js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="downgrade"],
 .js-upgrade-mode .js-upgrade-plan-btn[data-upgrade-state="downgrade"]:hover {
-  background: #F1F3F5;
-  border-color: transparent;
+  background: transparent;
+  border-color: var(--gv-border-strong);
   color: var(--gv-muted);
   opacity: 1;
 }
@@ -6427,16 +6438,16 @@ small,
   }
 }
 
-/* Links in running text */
-main p a:not([class]),
-main li a:not([class]),
+/* Links in running text (page sections only: the nav and footer sit in <main> too, outside any <section>) */
+main section p a:not([class]),
+main section li a:not([class]),
 .form-privacy-notice a,
 .faq-accordion .accordion-body a {
   color: var(--gv-accent);
 }
 
-main p a:not([class]):hover,
-main li a:not([class]):hover,
+main section p a:not([class]):hover,
+main section li a:not([class]):hover,
 .form-privacy-notice a:hover,
 .faq-accordion .accordion-body a:hover {
   color: var(--gv-accent-hover);
