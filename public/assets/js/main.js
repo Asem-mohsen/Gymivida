@@ -9,6 +9,10 @@
 (function() {
   "use strict";
 
+  // Visitors who ask for less motion get instant jumps instead of smooth scrolling.
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const smoothOrInstant = () => (reduceMotion && reduceMotion.matches ? 'auto' : 'smooth');
+
   /**
    * Apply .scrolled class to the body as the page is scrolled down
    */
@@ -28,9 +32,13 @@
   const mobileNavToggleBtn = document.querySelector('.mobile-nav-toggle');
 
   function mobileNavToogle() {
-    document.querySelector('body').classList.toggle('mobile-nav-active');
+    const open = document.querySelector('body').classList.toggle('mobile-nav-active');
     mobileNavToggleBtn.classList.toggle('bi-list');
     mobileNavToggleBtn.classList.toggle('bi-x');
+    // The home page's toggle is a <button aria-expanded>; other pages' <i> has no such attribute.
+    if (mobileNavToggleBtn.hasAttribute('aria-expanded')) {
+      mobileNavToggleBtn.setAttribute('aria-expanded', String(open));
+    }
   }
   if (mobileNavToggleBtn) {
     mobileNavToggleBtn.addEventListener('click', mobileNavToogle);
@@ -95,7 +103,7 @@
     e.preventDefault();
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: smoothOrInstant()
     });
   });
 
@@ -257,7 +265,7 @@
 
       e.preventDefault();
       window.history.pushState(null, '', `${url.pathname}${url.search}${hash}`);
-      scrollToHashSection(hash, 'smooth');
+      scrollToHashSection(hash, smoothOrInstant());
       [100, 350, 700].forEach((delay) => {
         setTimeout(() => scrollToHashSection(hash, 'auto'), delay);
       });

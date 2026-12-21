@@ -84,15 +84,17 @@ class InteractiveDemoTest extends TestCase
         $this->fakePlatform();
 
         $en = $this->get('/en')->assertOk();
-        foreach (['hero', 'features', 'pricing', 'system'] as $placement) {
+        foreach (['hero', 'product', 'book'] as $placement) {
             $en->assertSee('data-demo-placement="' . $placement . '"', false);
         }
         $en->assertDontSee('data-demo-placement="nav"', false);
         $en->assertSee('/en/demo?source=homepage_hero', false);
+        $en->assertSee('/en/demo?source=homepage_product', false);
 
         $this->get('/ar')->assertOk()
-            ->assertSee('جرّب العرض التفاعلي')
-            ->assertSee('/ar/demo?source=pricing_page', false);
+            ->assertSee(__('homepage.hero.cta_demo', [], 'ar'))
+            ->assertSee('/ar/demo?source=homepage_hero', false)
+            ->assertSee('/ar/demo?source=homepage_book', false);
 
         $this->get('/en/register')->assertOk()
             ->assertSee('data-demo-placement="register"', false)

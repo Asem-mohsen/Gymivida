@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\FaqKind;
 use App\Models\Documentation;
+use App\Services\ComparisonService;
 use App\Services\DocumentationService;
 use App\Services\FaqService;
 use App\Services\ProductService;
 use App\Services\ServiceService;
+use App\Support\HomeFaqs;
 use App\Support\UpgradeMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -21,21 +22,26 @@ class HomeController extends Controller
         protected ProductService $productService,
         protected FaqService $faqService,
         protected DocumentationService $documentationService,
+        protected ComparisonService $comparisonService,
     ) {}
 
     public function index(Request $request)
     {
         $homeData = $this->homeData(app()->getLocale());
 
-        $allFaqs = $homeData['faqs'];
-        $freeTrialFaq = $allFaqs->first(fn ($faq) => $faq->kind === FaqKind::FreeTrial);
-        $otherFaqs = $allFaqs->filter(fn ($faq) => $faq->kind !== FaqKind::FreeTrial)->values();
-        $homeData['faqsHomePreview'] = $otherFaqs
-            ->take(3)
-            ->when($freeTrialFaq, fn ($c) => $c->push($freeTrialFaq))
-            ->take(4);
+        // "How Gymivida compares": the same rows (and counts) as /compare.
+        $compareRows = $this->comparisonService->rows();
 
-        return UpgradeMode::respond($request, 'index', $homeData);
+        return UpgradeMode::respond($request, 'index', [
+            'products' => $homeData['products'],
+            'comparisonFeatures' => $homeData['comparisonFeatures'],
+            'averageDiscount' => $homeData['averageDiscount'],
+            'homeFaqs' => HomeFaqs::pick($homeData['faqs']),
+            'compareRows' => $compareRows->keyBy('key'),
+            'compareTotal' => $compareRows->count(),
+            'compareSummary' => $this->comparisonService->gymividaSummary($compareRows),
+            'trialDays' => (int) $homeData['products']->pluck('trial_period_days')->filter(fn ($d) => (int) $d > 0)->min(),
+        ]);
     }
 
     /**

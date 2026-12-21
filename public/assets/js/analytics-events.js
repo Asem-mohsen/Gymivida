@@ -8,7 +8,7 @@
  *  - registration_submit  registration wizard submitted          (fired from registration.js)
  *  - demo_booked          Calendly demo scheduled (Calendly postMessage)
  *  - documentation_download  demo PDF download
- *  - demo_cta_clicked     "Try Interactive Demo" CTA (placement: hero | features | pricing | system | register | compare_*)
+ *  - demo_cta_clicked     Demo CTA (placement: hero | product | book on the home page; pricing on /pricing; register | compare_*)
  *  - book_demo_click      "Book a Demo" link to the Calendly section (placement: compare_*)
  *    (demo page events live in demo.js; registration_viewed_from_demo in registration/form.blade.php)
  *
