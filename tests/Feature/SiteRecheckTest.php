@@ -174,7 +174,7 @@ class SiteRecheckTest extends TestCase
             foreach (['js-upgrade-plan-btn', 'upgrade-mode-bar', 'js-upgrade-actions-row', 'current-plan-badge', 'validate-token', 'initUpgradePlanFlow'] as $marker) {
                 $this->assertStringNotContainsString($marker, $html, "$path must not render $marker");
             }
-            $this->assertStringContainsString('class="pricing-btn js-get-started', $html, "$path keeps the sign-up buttons");
+            $this->assertMatchesRegularExpression('/<a [^>]*class="[^"]*\bjs-get-started\b/', $html, "$path keeps the sign-up buttons");
         }
     }
 
@@ -189,7 +189,7 @@ class SiteRecheckTest extends TestCase
             $this->assertStringContainsString('js-upgrade-plan-btn', $html, $path);
             $this->assertStringContainsString('upgrade-mode-bar', $html, $path);
             $this->assertStringContainsString('/api/v1/subscription/validate-token', $html, $path);
-            $this->assertStringNotContainsString('class="pricing-btn js-get-started', $html, "$path: no sign-up buttons in upgrade mode");
+            $this->assertDoesNotMatchRegularExpression('/<a [^>]*class="[^"]*\bjs-get-started\b/', $html, "$path: no sign-up buttons in upgrade mode");
             $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
             $this->assertSame('noindex, nofollow', $response->headers->get('X-Robots-Tag'));
             $this->assertStringContainsString('/out/gymivida?to=', $html, 'back link carries the attribution hand-off');
@@ -220,7 +220,8 @@ class SiteRecheckTest extends TestCase
         Documentation::query()->create(['type' => 'documentation', 'locale' => 'en', 'file_path' => 'demos/x.pdf', 'file_name' => 'Guide']);
         Faq::forgetPublicCaches();
 
-        foreach (['/ar', '/ar/faq', '/ar/pricing'] as $path) {
+        // The home page's eight questions carry no PDF, so it isn't checked here.
+        foreach (['/ar/faq', '/ar/pricing'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
             $this->assertStringNotContainsString('locale=en', $html, $path);
             $this->assertStringContainsString('download/documentation/', $html, $path);

@@ -25,6 +25,10 @@
         ? $sectionDescription
         : ($seoMeta['description'] ?? __('common.meta_description', [], $currentLocale));
 
+    // The home page's headings also use Readex Pro 600; other pages keep the request they had.
+    $fontsUrl = 'https://fonts.googleapis.com/css2?family=Readex+Pro:wght@' . ($routeName === 'home' ? '500;600;700' : '500;700')
+        . '&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';
+
     $robots = trim($__env->yieldContent('robots')) ?: 'index, follow, max-image-preview:large';
     $isIndexable = ! str_contains($robots, 'noindex');
     $ogImage = asset('assets/img/og/gymivida-og.jpg');
@@ -158,7 +162,7 @@
         <link rel="preload" as="image" type="image/webp" fetchpriority="high"
               href="{{ \App\Support\HomeImage::src('gymivida-gym-management-software') }}"
               imagesrcset="{{ \App\Support\HomeImage::srcset('gymivida-gym-management-software', 1024) }}"
-              imagesizes="{{ \App\Support\HomeImage::SIZES }}">
+              imagesizes="{{ \App\Support\HomeImage::HERO_SIZES }}">
     @endif
 
     <!-- Open Graph / Facebook -->
@@ -196,25 +200,17 @@
     <!-- Fonts: one request for both locales (non-blocking, font-display: swap).
          Readex Pro = headings (EN + AR), Inter = EN body/nav, IBM Plex Sans Arabic = AR body/nav;
          unicode-range keeps each page downloading only the files it renders. -->
-    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link href="{{ $fontsUrl }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
 
     <!-- Vendor CSS Files -->
     <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link href="{{ asset('assets/vendor/aos/aos.css') }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    @if($routeName === 'home')
-    <link href="{{ asset('assets/vendor/glightbox/css/glightbox.min.css') }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <link href="{{ asset('assets/vendor/swiper/swiper-bundle.min.css') }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    @endif
     <link href="{{ asset('assets/css/toastr.min.css') }}" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+        <link href="{{ $fontsUrl }}" rel="stylesheet">
         <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
         <link href="{{ asset('assets/vendor/aos/aos.css') }}" rel="stylesheet">
-        @if($routeName === 'home')
-        <link href="{{ asset('assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
-        <link href="{{ asset('assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
-        @endif
         <link href="{{ asset('assets/css/toastr.min.css') }}" rel="stylesheet">
     </noscript>
 

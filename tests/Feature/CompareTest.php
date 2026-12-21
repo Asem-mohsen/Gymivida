@@ -254,9 +254,11 @@ class CompareTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $html = $this->get("/$locale")->assertOk()->getContent();
 
-            preg_match('/<section id="compare-gymivida".*?<\/section>/s', $html, $m);
+            preg_match('/<section id="compare".*?<\/section>/s', $html, $m);
             $this->assertNotEmpty($m, "$locale home compare section");
-            $this->assertStringContainsString(e(__('compare.home_section.title', [], $locale)), $m[0]);
+            $this->assertStringContainsString(e(__('homepage.compare.title', [], $locale)), $m[0]);
+            // Old shared links (/en#compare-gymivida) still land on the section
+            $this->assertStringContainsString('id="compare-gymivida"', $m[0]);
 
             foreach (self::PAGES as $path) {
                 $this->assertStringContainsString('href="'.url("/$locale$path").'"', $m[0], "$locale home → $path");
