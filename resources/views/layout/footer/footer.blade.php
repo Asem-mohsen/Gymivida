@@ -5,12 +5,18 @@
     <div class="hp-footer__about">
       <p class="hp-footer__brand">Gymivida</p>
       <p class="hp-footer__tagline">{{ __('homepage.footer.tagline') }}</p>
+      <div class="hp-footer__social">
+        <a href="{{ config('app.gymivida_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+        <a href="{{ config('app.gymivida_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+        <a href="{{ config('app.gymivida_linkedin') }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+      </div>
     </div>
     <nav class="hp-footer__nav" aria-label="{{ __('homepage.footer.product') }}">
       <a href="{{ route('registration.show', ['locale' => $currentLocale]) }}">{{ __('homepage.nav.register') }}</a>
       <a href="{{ route('pricing', ['locale' => $currentLocale]) }}">{{ __('nav.pricing') }}</a>
       <a href="{{ route('compare.index', ['locale' => $currentLocale]) }}">{{ __('homepage.footer.compare') }}</a>
       <a href="{{ route('faqs', ['locale' => $currentLocale]) }}">{{ __('nav.faq') }}</a>
+      <a href="{{ \App\Support\Marketing\OutboundLink::url(str_replace('{locale}', $currentLocale, config('app.affiliate_url'))) }}" data-gv-out target="_blank" rel="noopener noreferrer">{{ __('nav.affiliate') }}</a>
     </nav>
     <nav class="hp-footer__nav" aria-label="{{ __('homepage.footer.legal') }}">
       <a href="{{ route('legal.index', ['locale' => $currentLocale]) }}">{{ __('nav.legal') }}</a>

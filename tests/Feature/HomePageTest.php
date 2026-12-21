@@ -169,4 +169,23 @@ class HomePageTest extends TestCase
             $this->assertStringContainsString('calendly-inline-widget', $html);
         }
     }
+
+    public function test_header_language_link_and_footer_social_and_affiliate_links(): void
+    {
+        foreach (['en' => ['ar', 'العربية'], 'ar' => ['en', 'English']] as $locale => [$other, $name]) {
+            $x = $this->xpath($this->get("/$locale?utm_source=test")->assertOk()->getContent());
+
+            $lang = $x->query('//header//a[contains(@class, "hp-header__lang")]');
+            $this->assertSame(1, $lang->length, "$locale: one language link");
+            $this->assertSame($name, trim($lang->item(0)->textContent));
+            $this->assertSame($other, $lang->item(0)->getAttribute('lang'));
+            $this->assertSame(url("/$other").'?utm_source=test', $lang->item(0)->getAttribute('href'), "$locale: same page, query kept");
+            $this->assertSame(0, $x->query('//header//img[contains(@class, "lang-flag")]')->length, "$locale: no flag dropdown");
+
+            foreach (['gymivida_facebook', 'gymivida_instagram', 'gymivida_linkedin'] as $key) {
+                $this->assertSame(1, $x->query('//footer//a[@href="'.config("app.$key").'"]')->length, "$locale footer: $key");
+            }
+            $this->assertSame(1, $x->query('//footer//a[@data-gv-out and contains(@href, "affiliate")]')->length, "$locale footer: affiliate link");
+        }
+    }
 }

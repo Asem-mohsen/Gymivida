@@ -41,8 +41,9 @@ class LanguageSwitcherTest extends TestCase
     public function test_every_flag_has_the_right_alt_on_every_layout(): void
     {
         $pages = [
-            'en' => ['/en', '/en/pricing', '/en/faq', '/en/compare', '/en/legal/cookies', '/en/demo', '/en/register', '/en/does-not-exist'],
-            'ar' => ['/ar', '/ar/pricing', '/ar/faq', '/ar/compare', '/ar/legal/cookies', '/ar/demo', '/ar/register', '/ar/does-not-exist'],
+            // The home page has the canvas's plain language link instead (HomePageTest)
+            'en' => ['/en/pricing', '/en/faq', '/en/compare', '/en/legal/cookies', '/en/demo', '/en/register', '/en/does-not-exist'],
+            'ar' => ['/ar/pricing', '/ar/faq', '/ar/compare', '/ar/legal/cookies', '/ar/demo', '/ar/register', '/ar/does-not-exist'],
         ];
 
         foreach ($pages as $locale => $uris) {
