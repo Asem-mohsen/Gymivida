@@ -221,6 +221,8 @@
 
     <!-- Main CSS File -->
     <link href="{{ \App\Support\Asset::url('assets/css/main.css') }}" rel="stylesheet">
+    <!-- Header and footer, the same on every page -->
+    <link href="{{ \App\Support\Asset::url('assets/css/site-chrome.css') }}" rel="stylesheet">
     @stack('styles')
 
     @php
