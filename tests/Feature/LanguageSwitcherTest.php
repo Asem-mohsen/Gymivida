@@ -11,10 +11,9 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
- * Flag images in the language switcher (rendered twice by layout/navbar/nav.blade.php:
- * mobile and desktop, 2 flags each). A flag next to a visible language name is alt="";
- * the trigger's flag stands for the current language (only a code "EN" is shown, hidden
- * from screen readers), so it names it in the page's language.
+ * The header's language link (layout/navbar/nav.blade.php) is the same on every page: the other
+ * language's name, pointing at the same page in that language with the query string kept, and no
+ * flag dropdown. The home page is covered by HomePageTest.
  */
 class LanguageSwitcherTest extends TestCase
 {
@@ -38,38 +37,42 @@ class LanguageSwitcherTest extends TestCase
         return new DOMXPath($doc);
     }
 
-    public function test_every_flag_has_the_right_alt_on_every_layout(): void
+    public function test_every_page_has_the_language_link_and_no_flags(): void
     {
-        $pages = [
-            // The home page has the canvas's plain language link instead (HomePageTest)
-            'en' => ['/en/pricing', '/en/faq', '/en/compare', '/en/legal/cookies', '/en/demo', '/en/register', '/en/does-not-exist'],
-            'ar' => ['/ar/pricing', '/ar/faq', '/ar/compare', '/ar/legal/cookies', '/ar/demo', '/ar/register', '/ar/does-not-exist'],
-        ];
+        $paths = ['pricing', 'faq', 'compare', 'legal/cookies', 'demo', 'register', 'does-not-exist'];
 
-        foreach ($pages as $locale => $uris) {
-            $other = $locale === 'en' ? 'ar' : 'en';
-            foreach ($uris as $uri) {
-                $x = $this->xpath($uri);
-                $flags = $x->query('//img[contains(@class, "lang-flag")]');
-                $this->assertSame(4, $flags->length, "{$uri}: 4 flags");
+        foreach (['en' => 'ar', 'ar' => 'en'] as $locale => $other) {
+            foreach ($paths as $path) {
+                $uri = "/{$locale}/{$path}";
+                $x = $this->xpath("{$uri}?utm_source=test");
 
-                foreach ($flags as $img) {
-                    /** @var DOMElement $img */
-                    $this->assertTrue($img->hasAttribute('alt'), "{$uri}: every flag has an alt");
-                    $parent = $img->parentNode;
-
-                    if (str_contains($parent->getAttribute('class'), 'lang-switcher-trigger')) {
-                        $this->assertSame(self::NAMES[$locale], $img->getAttribute('alt'), "{$uri}: trigger flag names the current language");
-                        $code = $x->query('.//span[contains(@class, "lang-code")]', $parent)->item(0);
-                        $this->assertSame('true', $code->getAttribute('aria-hidden'), "{$uri}: the code isn't read twice");
-                        $this->assertFalse($parent->hasAttribute('aria-label'), "{$uri}: no aria-label hiding the flag's alt");
-                    } else {
-                        $this->assertStringContainsString('lang-switcher-option', $parent->getAttribute('class'), $uri);
-                        $this->assertSame('', $img->getAttribute('alt'), "{$uri}: flag next to its visible name");
-                        $this->assertSame(self::NAMES[$other], trim($x->query('.//span', $parent)->item(0)->textContent), "{$uri}: visible label");
-                    }
-                }
+                $lang = $x->query('//header//a[contains(@class, "hp-header__lang")]');
+                $this->assertSame(1, $lang->length, "{$uri}: one language link");
+                /** @var DOMElement $link */
+                $link = $lang->item(0);
+                $this->assertSame(self::NAMES[$other], trim($link->textContent), "{$uri}: other language's name");
+                $this->assertSame($other, $link->getAttribute('lang'), $uri);
+                $this->assertSame(url("/{$other}/{$path}") . '?utm_source=test', $link->getAttribute('href'), "{$uri}: same page, query kept");
+                $this->assertSame(0, $x->query('//img[contains(@class, "lang-flag")]')->length, "{$uri}: no flag dropdown");
             }
         }
+    }
+
+    public function test_other_pages_use_the_home_header_and_footer(): void
+    {
+        $x = $this->xpath('/en/pricing');
+
+        $this->assertSame(1, $x->query('//header[contains(@class, "hp-header")]')->length, 'home header');
+        $this->assertSame(1, $x->query('//footer[contains(@class, "hp-footer")]')->length, 'home footer');
+        $this->assertSame(1, $x->query('//link[contains(@href, "assets/css/site-chrome.css")]')->length, 'shared header/footer styles');
+        $this->assertSame(0, $x->query('//link[contains(@href, "assets/css/home.css")]')->length, 'home page styles stay on the home page');
+
+        // Section links go to the home page; Pricing, Compare and FAQ open their own pages
+        $this->assertSame(1, $x->query('//header//a[@href="' . url('/en') . '#product"]')->length, 'Product');
+        $this->assertSame(1, $x->query('//header//a[@href="' . url('/en') . '#contact"]')->length, 'Contact');
+        $pricing = $x->query('//header//a[@href="' . url('/en/pricing') . '"]')->item(0);
+        $this->assertSame('page', $pricing->getAttribute('aria-current'), 'current page marked');
+        $this->assertSame(1, $x->query('//header//a[@href="' . url('/en/compare') . '"]')->length, 'Compare');
+        $this->assertSame(1, $x->query('//header//a[@href="' . url('/en/faq') . '"]')->length, 'FAQ');
     }
 }

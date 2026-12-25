@@ -11,6 +11,11 @@
   max-width: 920px;
 }
 
+/* The page title sits outside a .container here: same side gutters as the header (site-chrome.css) */
+.registration-page-body .page-title {
+  padding-inline: var(--hp-gutter);
+}
+
 .registration-password-note {
   margin: 0.75rem 0 1.5rem;
   color: color-mix(in srgb, var(--default-color), transparent 15%);
