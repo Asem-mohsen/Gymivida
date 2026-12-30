@@ -93,6 +93,7 @@ class LegalPagesTest extends TestCase
 
     public function test_analytics_defaults_to_no_consent(): void
     {
+        config(['services.marketing.ga4_measurement_id' => 'G-TEST123']);
         $html = $this->get('/en')->getContent();
 
         $this->assertMatchesRegularExpression("/gtag\('consent', 'default'.*?gtag\('config'/s", $html);

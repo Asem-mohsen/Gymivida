@@ -35,10 +35,16 @@ return new class extends Migration
                 ]);
         }
 
-        // Drop old columns and rename new ones using raw SQL
-        DB::statement('ALTER TABLE features DROP COLUMN name, DROP COLUMN description');
-        DB::statement('ALTER TABLE features CHANGE name_translations name JSON NOT NULL');
-        DB::statement('ALTER TABLE features CHANGE description_translations description JSON NULL');
+        // Drop old columns and rename new ones
+        Schema::table('features', fn (Blueprint $table) => $table->dropColumn(['name', 'description']));
+        Schema::table('features', function (Blueprint $table) {
+            $table->renameColumn('name_translations', 'name');
+            $table->renameColumn('description_translations', 'description');
+        });
+        Schema::table('features', function (Blueprint $table) {
+            $table->json('name')->nullable(false)->change();
+            $table->json('description')->nullable()->change();
+        });
     }
 
     /**
@@ -67,8 +73,14 @@ return new class extends Migration
         }
 
         // Drop JSON columns and rename temp ones
-        DB::statement('ALTER TABLE features DROP COLUMN name, DROP COLUMN description');
-        DB::statement('ALTER TABLE features CHANGE name_temp name VARCHAR(255) NOT NULL');
-        DB::statement('ALTER TABLE features CHANGE description_temp description TEXT NULL');
+        Schema::table('features', fn (Blueprint $table) => $table->dropColumn(['name', 'description']));
+        Schema::table('features', function (Blueprint $table) {
+            $table->renameColumn('name_temp', 'name');
+            $table->renameColumn('description_temp', 'description');
+        });
+        Schema::table('features', function (Blueprint $table) {
+            $table->string('name')->nullable(false)->change();
+            $table->text('description')->nullable()->change();
+        });
     }
 };
