@@ -153,7 +153,7 @@
           @endforeach
         </tbody>
         <tfoot>
-          <tr class="js-upgrade-actions-row">
+          <tr @class(['js-upgrade-actions-row' => $upgradeMode])>
             <td></td>
             @foreach($plans as $plan)
               <td class="{{ $cellClass($plan) }}">

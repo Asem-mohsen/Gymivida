@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminUserSeeder extends Seeder
 {
@@ -14,13 +15,12 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'asemmohsen911@gmail.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('asemmohsen911@gmail.com'),
-            ]
-        );
+        // The password is random: set your own with "Forgot password" or tinker.
+        foreach (config('admin.emails') as $email) {
+            User::firstOrCreate(
+                ['email' => $email],
+                ['name' => 'Admin User', 'password' => Hash::make(Str::random(40))],
+            );
+        }
     }
 }
-

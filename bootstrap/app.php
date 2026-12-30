@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The web server on this machine passes the visitor's address: without it, visitors share one rate limit.
+        $middleware->trustProxies(at: '127.0.0.1', headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR);
         // Runs before routing: one canonical URL per page (no trailing slash)
         $middleware->prepend(\App\Http\Middleware\RemoveTrailingSlash::class);
         // X-Robots-Tag: noindex on /admin* (Filament) and other non-public paths

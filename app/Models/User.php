@@ -35,6 +35,8 @@ class User extends Authenticatable implements FilamentUser
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -52,6 +54,12 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->email === 'asemmohsen911@gmail.com';
+        return $this->isAdmin();
+    }
+
+    /** People who may open the admin panel and Horizon are listed in ADMIN_PANEL_EMAILS. */
+    public function isAdmin(): bool
+    {
+        return in_array(mb_strtolower((string) $this->email), config('admin.emails'), true);
     }
 }

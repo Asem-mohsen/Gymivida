@@ -1,34 +1,113 @@
-name: Auto Deploy
+name: Tests and deploy
 
+# Every pull request and push is tested. Only a push to main deploys, and only the tested commit.
 on:
   push:
-    branches:
-      - main
-      - production
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  test:
+    name: Tests and audit
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, zip, bcmath, pdo_sqlite, pdo_mysql, exif, pcntl, posix, redis
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Security audit
+        # Fails on any advisory not listed, with its reason, in composer.json config.audit.ignore.
+        run: composer audit --locked
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php vendor/bin/phpunit
 
-      - name: Install SSH key
+  mysql:
+    name: Migrations on MySQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: marketing_ci
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: marketing_ci
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, zip, bcmath, pdo_mysql, exif, pcntl, posix, redis
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan migrate --force --seed
+      - name: Roll everything back and forward again
+        run: php artisan migrate:refresh --force --seed
+
+  deploy:
+    name: Deploy to gymivida.pyraven.com
+    needs: [test, mysql]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH with the pinned host key
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H ${{ secrets.PROD_HOST }} >> ~/.ssh/known_hosts
+          set -euo pipefail
+          if [ -z "${SSH_KNOWN_HOSTS}" ]; then
+            echo "::error::secrets.SSH_KNOWN_HOSTS is empty - refusing to trust the host on first use."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "${SSH_KEY}" > ~/.ssh/id_ed25519; printf '%s\n' "${SSH_KNOWN_HOSTS}" > ~/.ssh/known_hosts)
 
-      - name: Deploy to server
+      - name: Deploy the tested commit
+        env:
+          PROD_USER: ${{ secrets.PROD_USER }}
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_PATH: ${{ secrets.PROD_PATH }}
+          DEPLOY_SHA: ${{ github.sha }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 ${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }} << EOF
-          git config --global --add safe.directory ${{ secrets.PROD_PATH }}
-          cd "${{ secrets.PROD_PATH }}" || exit
-          git pull origin main
-          composer install --no-dev --optimize-autoloader
-          php artisan optimize:clear
-          php artisan optimize
-          EOF
+          set -euo pipefail
+          ssh -o StrictHostKeyChecking=yes -o BatchMode=yes "${PROD_USER}@${PROD_HOST}" \
+            "bash -s -- ${DEPLOY_SHA} $(printf '%q' "${PROD_PATH}")" < .github/scripts/deploy-remote.sh
 
+      - name: Health check
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 -o /dev/null https://gymivida.pyraven.com/up \
+              && curl -fsSL --max-time 15 -o /dev/null https://gymivida.pyraven.com/en; then
+              echo "Healthy"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The site does not answer. Run the deploy again on the last good commit, or restore the backup named in the log."
+          exit 1

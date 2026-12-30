@@ -83,17 +83,13 @@ class ContactUsResource extends Resource
                     ]),
                 Forms\Components\Section::make('Registration Details')
                     ->schema([
-                        Forms\Components\TextInput::make('registration_token')
-                            ->label('Registration Token')
-                            ->disabled()
-                            ->dehydrated(false),
                         Forms\Components\DateTimePicker::make('registration_email_sent_at')
                             ->label('Registration Email Sent At')
                             ->disabled()
                             ->dehydrated(false),
                     ])
                     ->columns(2)
-                    ->visible(fn ($record) => $record && $record->registration_token),
+                    ->visible(fn ($record) => $record && $record->registration_email_sent_at),
             ]);
     }
 
