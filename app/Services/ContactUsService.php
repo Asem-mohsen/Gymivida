@@ -11,7 +11,6 @@ use App\Models\ContactUs;
 use App\Repositories\ContactUsRepository;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 
 class ContactUsService
 {
@@ -66,13 +65,7 @@ class ContactUsService
 
     public function sendRegistrationEmail(ContactUs $contact, AppLocale|string|null $locale = null): bool
     {
-        if (! $contact->registration_token) {
-            $contact->registration_token = Str::random(64);
-            $contact->save();
-        }
-
-        $externalUrl = config('app.registration_form_endpoint');
-        $registrationUrl = $externalUrl.'?token='.$contact->registration_token.'&email='.urlencode($contact->email);
+        $registrationUrl = config('app.registration_form_endpoint');
 
         $resolvedLocale = $this->emailLocaleResolver->resolve($locale, $contact);
 
@@ -94,43 +87,5 @@ class ContactUsService
 
             return false;
         }
-    }
-
-    public function verifyRegistrationToken(string $token, ?string $email = null): array
-    {
-        $contact = $email
-            ? $this->contactUsRepository->findByTokenAndEmail($token, $email)
-            : $this->contactUsRepository->findByToken($token);
-
-        if (! $contact) {
-            return [
-                'valid' => false,
-                'message' => 'Invalid or expired registration token.',
-                'data' => null,
-            ];
-        }
-
-        if (! $contact->registration_token) {
-            return [
-                'valid' => false,
-                'message' => 'This contact does not have a valid registration token.',
-                'data' => null,
-            ];
-        }
-
-        return [
-            'valid' => true,
-            'message' => 'Token is valid.',
-            'data' => [
-                'id' => $contact->id,
-                'name' => $contact->name,
-                'email' => $contact->email,
-                'phone' => $contact->phone,
-                'product_id' => $contact->product_id,
-                'product_name' => $contact->product ? $contact->product->name : null,
-                'registered_at' => $contact->registration_email_sent_at?->toDateTimeString(),
-                'locale' => $contact->preferredLocale(),
-            ],
-        ];
     }
 }
