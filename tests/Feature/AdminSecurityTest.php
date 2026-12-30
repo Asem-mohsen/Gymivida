@@ -71,6 +71,26 @@ class AdminSecurityTest extends TestCase
         $this->actingAs($this->userWithTwoFactor())->get('/admin')->assertRedirect('/admin/two-factor-challenge');
     }
 
+    public function test_sign_in_then_set_up_two_factor_then_use_the_admin(): void
+    {
+        config(['admin.require_two_factor' => true]);
+        $user = $this->user('admin@example.com');
+        $user->forceFill(['password' => bcrypt('Test-only-2026!')])->save();
+
+        Livewire::test(\Filament\Pages\Auth\Login::class)
+            ->fillForm(['email' => 'admin@example.com', 'password' => 'wrong'])->call('authenticate')->assertHasFormErrors(['email'])
+            ->fillForm(['email' => 'admin@example.com', 'password' => 'Test-only-2026!'])->call('authenticate')->assertHasNoFormErrors();
+        $this->assertAuthenticatedAs($user);
+        $this->get('/admin/two-factor-setup')->assertOk();
+
+        app(EnableTwoFactorAuthentication::class)($user);
+        $user->forceFill(['two_factor_confirmed_at' => now()])->save();
+        ContactUs::create(['name' => 'Owner', 'email' => 'owner@example.com', 'message' => 'Hi', 'status' => 'new']);
+        foreach (['', '/contactuses', '/comparison-rows/create', '/documentations', '/faqs', '/features', '/products', '/profile', '/sitemap-manager'] as $page) {
+            $this->get('/admin'.$page)->assertOk();
+        }
+    }
+
     public function test_a_recovery_code_works_once(): void
     {
         $user = $this->userWithTwoFactor();

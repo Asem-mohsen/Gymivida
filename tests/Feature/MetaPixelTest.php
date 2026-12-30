@@ -118,7 +118,7 @@ class MetaPixelTest extends TestCase
 
         try {
             $process = new Process(
-                [$node, '--test', base_path('tests/js/meta-pixel.test.cjs')],
+                [$node, '--test', '--test-reporter=tap', base_path('tests/js/meta-pixel.test.cjs')],
                 null,
                 ['GV_PAGE_PIXEL_ON' => $on, 'GV_PAGE_PIXEL_OFF' => $off],
             );
